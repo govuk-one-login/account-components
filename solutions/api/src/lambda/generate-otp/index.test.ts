@@ -539,7 +539,10 @@ describe("generate-otp handler", () => {
     });
 
     it("generates new OTP when existing OTP is already used", async () => {
-      const existingOtp = makeExistingOtp({ used: true, expiresAt: nowMs + 600000 });
+      const existingOtp = makeExistingOtp({
+        used: true,
+        expiresAt: nowMs + 600000,
+      });
       mockGetLatestOtp.mockResolvedValue(existingOtp);
 
       const result = await handler(

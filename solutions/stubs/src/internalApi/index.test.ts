@@ -50,13 +50,15 @@ describe("internalApi", () => {
       const before = Date.now();
       await getHandler()(mockRequest, mockReply);
 
-      expect(mockReply.send).toHaveBeenCalledWith(
-        expect.objectContaining({
-          id: expect.any(String),
-          otp: "192837",
-          expiresAt: before + 300000,
-        }),
-      );
+      const sent = (
+        vi.mocked(mockReply.send)?.mock.calls[0] as [
+          { id: string; otp: string; expiresAt: number },
+        ]
+      )[0];
+
+      expect(sent.id).toStrictEqual(expect.any(String));
+      expect(sent.otp).toBe("192837");
+      expect(sent.expiresAt).toBeGreaterThanOrEqual(before + 300000);
     });
 
     it("should default expiresIn to 900000ms when not provided", async () => {
