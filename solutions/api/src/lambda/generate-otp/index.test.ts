@@ -307,7 +307,7 @@ describe("generate-otp handler", () => {
         lockout: null;
       };
 
-      expect(responseBody.id).toEqual(expect.any(String));
+      expect(responseBody.id).toStrictEqual(expect.any(String));
       expect(responseBody.otp).toMatch(/^\d{6}$/);
       expect(responseBody.expiresAt).toBe(nowMs + 900000);
       expect(responseBody.lockout).toBeNull();
@@ -484,7 +484,7 @@ describe("generate-otp handler", () => {
         lockout: null;
       };
 
-      expect(responseBody.id).toEqual(expect.any(String));
+      expect(responseBody.id).toStrictEqual(expect.any(String));
       expect(responseBody.otp).toBe(existingOtp.otp);
       expect(responseBody.expiresAt).toBe(existingOtp.expiresAt);
     });
@@ -626,7 +626,7 @@ describe("generate-otp handler", () => {
 
       const { id, otp, expiresAt, lockout } = JSON.parse(result.body);
 
-      expect(id).toEqual(expect.any(String));
+      expect(id).toStrictEqual(expect.any(String));
       expect(otp).toMatch(/^\d{6}$/);
       expect(expiresAt).toBe(nowMs + 900000);
       expect(lockout).toBeNull();
