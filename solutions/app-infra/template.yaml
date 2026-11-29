@@ -945,10 +945,12 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification:
-        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-        SSEEnabled: true
-        SSEType: KMS
+      SSESpecification: !If
+        - IsDevOrBuild
+        - !Ref AWS::NoValue
+        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+          SSEEnabled: true
+          SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -983,10 +985,12 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification:
-        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-        SSEEnabled: true
-        SSEType: KMS
+      SSESpecification: !If
+        - IsDevOrBuild
+        - !Ref AWS::NoValue
+        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+          SSEEnabled: true
+          SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -1021,10 +1025,12 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification:
-        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-        SSEEnabled: true
-        SSEType: KMS
+      SSESpecification: !If
+        - IsDevOrBuild
+        - !Ref AWS::NoValue
+        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+          SSEEnabled: true
+          SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -1059,10 +1065,12 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification:
-        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-        SSEEnabled: true
-        SSEType: KMS
+      SSESpecification: !If
+        - IsDevOrBuild
+        - !Ref AWS::NoValue
+        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+          SSEEnabled: true
+          SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
