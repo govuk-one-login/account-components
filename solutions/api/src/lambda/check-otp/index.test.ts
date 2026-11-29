@@ -83,16 +83,17 @@ const validPathParams = { publicSubjectId: "subject-123" };
 const validBody = { otp: "123456", source: Source["account-delete"] };
 
 const NOW = new Date("2025-01-01T00:00:00.000Z");
-const now = Math.floor(NOW.getTime() / 1000);
+const nowMs = NOW.getTime();
+const nowSecs = Math.floor(nowMs / 1000);
 
 const makeExistingOtp = (overrides: Record<string, unknown> = {}) => ({
   id: "existing-otp-id",
   publicSubjectId: "subject-123",
-  createdAt: now - 60,
+  createdAt: nowMs - 60000,
   source: Source["account-delete"],
   used: false,
-  keepUntil: now + oneYearInSeconds,
-  expiresAt: now + 600,
+  keepUntil: nowSecs + oneYearInSeconds,
+  expiresAt: nowMs + 600000,
   otp: "123456",
   ...overrides,
 });
@@ -311,9 +312,10 @@ describe("check-otp handler", () => {
         mockContext,
       );
 
-      expect(result).toStrictEqual({
-        statusCode: 200,
-        body: JSON.stringify({ valid: true }),
+      expect(result.statusCode).toBe(200);
+      expect(JSON.parse(result.body)).toStrictEqual({
+        id: expect.any(String),
+        valid: true,
       });
     });
 
@@ -352,8 +354,8 @@ describe("check-otp handler", () => {
       expect(Item["publicSubjectId"]).toBe("subject-123");
       expect(Item["source"]).toBe(Source["account-delete"]);
       expect(Item["successful"]).toBe(true);
-      expect(Item["createdAt"]).toBe(now);
-      expect(Item["keepUntil"]).toBe(now + oneYearInSeconds);
+      expect(Item["createdAt"]).toBe(nowMs);
+      expect(Item["keepUntil"]).toBe(nowSecs + oneYearInSeconds);
       expect(ConditionExpression).toBe("attribute_not_exists(id)");
     });
 
@@ -373,9 +375,10 @@ describe("check-otp handler", () => {
         mockContext,
       );
 
-      expect(result).toStrictEqual({
-        statusCode: 200,
-        body: JSON.stringify({ valid: false, lockout: undefined }),
+      expect(result.statusCode).toBe(200);
+      expect(JSON.parse(result.body)).toStrictEqual({
+        id: expect.any(String),
+        valid: false,
       });
     });
 
@@ -387,15 +390,16 @@ describe("check-otp handler", () => {
         mockContext,
       );
 
-      expect(result).toStrictEqual({
-        statusCode: 200,
-        body: JSON.stringify({ valid: false, lockout: undefined }),
+      expect(result.statusCode).toBe(200);
+      expect(JSON.parse(result.body)).toStrictEqual({
+        id: expect.any(String),
+        valid: false,
       });
     });
 
     it("returns 200 with valid=false when OTP is expired", async () => {
       mockGetLatestOtp.mockResolvedValue(
-        makeExistingOtp({ expiresAt: now - 1 }),
+        makeExistingOtp({ expiresAt: nowMs - 1 }),
       );
 
       const result = await handler(
@@ -403,9 +407,10 @@ describe("check-otp handler", () => {
         mockContext,
       );
 
-      expect(result).toStrictEqual({
-        statusCode: 200,
-        body: JSON.stringify({ valid: false, lockout: undefined }),
+      expect(result.statusCode).toBe(200);
+      expect(JSON.parse(result.body)).toStrictEqual({
+        id: expect.any(String),
+        valid: false,
       });
     });
 
@@ -417,9 +422,10 @@ describe("check-otp handler", () => {
         mockContext,
       );
 
-      expect(result).toStrictEqual({
-        statusCode: 200,
-        body: JSON.stringify({ valid: false, lockout: undefined }),
+      expect(result.statusCode).toBe(200);
+      expect(JSON.parse(result.body)).toStrictEqual({
+        id: expect.any(String),
+        valid: false,
       });
     });
 
@@ -530,7 +536,7 @@ describe("check-otp handler", () => {
   describe("oTP expiry boundary", () => {
     it("returns valid=true when OTP has not yet expired", async () => {
       mockGetLatestOtp.mockResolvedValue(
-        makeExistingOtp({ expiresAt: now + 1 }),
+        makeExistingOtp({ expiresAt: nowMs + 1 }),
       );
 
       const result = await handler(
@@ -544,7 +550,7 @@ describe("check-otp handler", () => {
     });
 
     it("returns valid=false when OTP expiresAt equals now (not strictly greater)", async () => {
-      mockGetLatestOtp.mockResolvedValue(makeExistingOtp({ expiresAt: now }));
+      mockGetLatestOtp.mockResolvedValue(makeExistingOtp({ expiresAt: nowMs }));
 
       const result = await handler(
         makeEvent(validPathParams, validBody),

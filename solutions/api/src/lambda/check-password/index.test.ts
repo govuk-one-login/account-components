@@ -93,7 +93,8 @@ const validBody = {
 };
 
 const NOW = new Date("2025-01-01T00:00:00.000Z");
-const now = Math.floor(NOW.getTime() / 1000);
+const nowMs = NOW.getTime();
+const nowSecs = Math.floor(nowMs / 1000);
 
 describe("check-password handler", () => {
   beforeEach(() => {
@@ -349,9 +350,10 @@ describe("check-password handler", () => {
         mockContext,
       );
 
-      expect(result).toStrictEqual({
-        statusCode: 200,
-        body: JSON.stringify({ valid: true }),
+      expect(result.statusCode).toBe(200);
+      expect(JSON.parse(result.body)).toStrictEqual({
+        id: expect.any(String),
+        valid: true,
       });
     });
 
@@ -368,8 +370,8 @@ describe("check-password handler", () => {
       expect(Item["publicSubjectId"]).toBe("subject-123");
       expect(Item["source"]).toBe(Source["account-delete"]);
       expect(Item["successful"]).toBe(true);
-      expect(Item["createdAt"]).toBe(now);
-      expect(Item["keepUntil"]).toBe(now + oneYearInSeconds);
+      expect(Item["createdAt"]).toBe(nowMs);
+      expect(Item["keepUntil"]).toBe(nowSecs + oneYearInSeconds);
       expect(ConditionExpression).toBe("attribute_not_exists(id)");
     });
 
@@ -392,9 +394,10 @@ describe("check-password handler", () => {
         mockContext,
       );
 
-      expect(result).toStrictEqual({
-        statusCode: 200,
-        body: JSON.stringify({ valid: false, lockout: undefined }),
+      expect(result.statusCode).toBe(200);
+      expect(JSON.parse(result.body)).toStrictEqual({
+        id: expect.any(String),
+        valid: false,
       });
     });
 

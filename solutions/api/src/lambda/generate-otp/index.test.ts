@@ -81,16 +81,17 @@ const validBody = { source: Source["account-delete"] };
 const validPathParams = { publicSubjectId: "subject-123" };
 
 const NOW = new Date("2025-01-01T00:00:00.000Z");
-const now = Math.floor(NOW.getTime() / 1000);
+const nowMs = NOW.getTime();
+const nowSecs = Math.floor(nowMs / 1000);
 
 const makeExistingOtp = (overrides: Record<string, unknown> = {}) => ({
   id: "existing-otp-id",
   publicSubjectId: "subject-123",
-  createdAt: now - 60,
+  createdAt: nowMs - 60000,
   source: Source["account-delete"],
   used: false,
-  keepUntil: now + oneYearInSeconds,
-  expiresAt: now + 600,
+  keepUntil: nowSecs + oneYearInSeconds,
+  expiresAt: nowMs + 600000,
   otp: "123456",
   ...overrides,
 });
@@ -300,17 +301,19 @@ describe("generate-otp handler", () => {
       expect(result.statusCode).toBe(200);
 
       const responseBody = JSON.parse(result.body) as {
+        id: string;
         otp: string;
         expiresAt: number;
         lockout: null;
       };
 
+      expect(responseBody.id).toEqual(expect.any(String));
       expect(responseBody.otp).toMatch(/^\d{6}$/);
-      expect(responseBody.expiresAt).toBe(now + 900);
+      expect(responseBody.expiresAt).toBe(nowMs + 900000);
       expect(responseBody.lockout).toBeNull();
     });
 
-    it("uses default expiresIn of 900 seconds when not specified", async () => {
+    it("uses default expiresIn of 900000ms when not specified", async () => {
       const result = await handler(
         makeEvent(validPathParams, validBody),
         mockContext,
@@ -318,18 +321,18 @@ describe("generate-otp handler", () => {
 
       const { expiresAt } = JSON.parse(result.body);
 
-      expect(expiresAt).toBe(now + 900);
+      expect(expiresAt).toBe(nowMs + 900000);
     });
 
     it("uses provided expiresIn when specified", async () => {
       const result = await handler(
-        makeEvent(validPathParams, { ...validBody, expiresIn: 300 }),
+        makeEvent(validPathParams, { ...validBody, expiresIn: 300000 }),
         mockContext,
       );
 
       const { expiresAt } = JSON.parse(result.body);
 
-      expect(expiresAt).toBe(now + 300);
+      expect(expiresAt).toBe(nowMs + 300000);
     });
 
     it("calls getLatestOtp with correct parameters", async () => {
@@ -351,8 +354,8 @@ describe("generate-otp handler", () => {
       expect(Item["publicSubjectId"]).toBe("subject-123");
       expect(Item["source"]).toBe(Source["account-delete"]);
       expect(Item["used"]).toBe(false);
-      expect(Item["createdAt"]).toBe(now);
-      expect(Item["keepUntil"]).toBe(now + oneYearInSeconds);
+      expect(Item["createdAt"]).toBe(nowMs);
+      expect(Item["keepUntil"]).toBe(nowSecs + oneYearInSeconds);
       expect(mockDynamoDbPut).toHaveBeenCalledWith(
         expect.objectContaining({
           TableName: "otps-table",
@@ -466,7 +469,7 @@ describe("generate-otp handler", () => {
 
   describe("oTP reuse", () => {
     it("reuses existing OTP when reissueUnusedUnexpiredOTP is true (default) and OTP is unused and not near expiry", async () => {
-      const existingOtp = makeExistingOtp({ expiresAt: now + 600 });
+      const existingOtp = makeExistingOtp({ expiresAt: nowMs + 600000 });
       mockGetLatestOtp.mockResolvedValue(existingOtp);
 
       const result = await handler(
@@ -475,17 +478,19 @@ describe("generate-otp handler", () => {
       );
 
       const responseBody = JSON.parse(result.body) as {
+        id: string;
         otp: string;
         expiresAt: number;
         lockout: null;
       };
 
+      expect(responseBody.id).toEqual(expect.any(String));
       expect(responseBody.otp).toBe(existingOtp.otp);
       expect(responseBody.expiresAt).toBe(existingOtp.expiresAt);
     });
 
     it("writes the reused otp and expiresAt to DynamoDB when reusing", async () => {
-      const existingOtp = makeExistingOtp({ expiresAt: now + 600 });
+      const existingOtp = makeExistingOtp({ expiresAt: nowMs + 600000 });
       mockGetLatestOtp.mockResolvedValue(existingOtp);
 
       await handler(makeEvent(validPathParams, validBody), mockContext);
@@ -499,7 +504,7 @@ describe("generate-otp handler", () => {
     });
 
     it("reuses existing OTP when reissueUnusedUnexpiredOTP is explicitly true", async () => {
-      const existingOtp = makeExistingOtp({ expiresAt: now + 600 });
+      const existingOtp = makeExistingOtp({ expiresAt: nowMs + 600000 });
       mockGetLatestOtp.mockResolvedValue(existingOtp);
 
       const result = await handler(
@@ -516,7 +521,7 @@ describe("generate-otp handler", () => {
     });
 
     it("generates new OTP when reissueUnusedUnexpiredOTP is false", async () => {
-      const existingOtp = makeExistingOtp({ expiresAt: now + 600 });
+      const existingOtp = makeExistingOtp({ expiresAt: nowMs + 600000 });
       mockGetLatestOtp.mockResolvedValue(existingOtp);
 
       const result = await handler(
@@ -534,7 +539,7 @@ describe("generate-otp handler", () => {
     });
 
     it("generates new OTP when existing OTP is already used", async () => {
-      const existingOtp = makeExistingOtp({ used: true, expiresAt: now + 600 });
+      const existingOtp = makeExistingOtp({ used: true, expiresAt: nowMs + 600000 });
       mockGetLatestOtp.mockResolvedValue(existingOtp);
 
       const result = await handler(
@@ -549,11 +554,11 @@ describe("generate-otp handler", () => {
     });
 
     it("generates new OTP when expiresIn would result in an earlier expiry than the existing OTP", async () => {
-      const existingOtp = makeExistingOtp({ expiresAt: now + 600 });
+      const existingOtp = makeExistingOtp({ expiresAt: nowMs + 600000 });
       mockGetLatestOtp.mockResolvedValue(existingOtp);
 
       const result = await handler(
-        makeEvent(validPathParams, { ...validBody, expiresIn: 599 }),
+        makeEvent(validPathParams, { ...validBody, expiresIn: 599000 }),
         mockContext,
       );
 
@@ -564,11 +569,11 @@ describe("generate-otp handler", () => {
     });
 
     it("reuses existing OTP when expiresIn would result in the same expiry as the existing OTP", async () => {
-      const existingOtp = makeExistingOtp({ expiresAt: now + 600 });
+      const existingOtp = makeExistingOtp({ expiresAt: nowMs + 600000 });
       mockGetLatestOtp.mockResolvedValue(existingOtp);
 
       const result = await handler(
-        makeEvent(validPathParams, { ...validBody, expiresIn: 600 }),
+        makeEvent(validPathParams, { ...validBody, expiresIn: 600000 }),
         mockContext,
       );
 
@@ -577,8 +582,8 @@ describe("generate-otp handler", () => {
       expect(otp).toBe(existingOtp.otp);
     });
 
-    it("generates new OTP when existing OTP expires in less than 120 seconds", async () => {
-      const existingOtp = makeExistingOtp({ expiresAt: now + 119 });
+    it("generates new OTP when existing OTP expires in less than 120000ms", async () => {
+      const existingOtp = makeExistingOtp({ expiresAt: nowMs + 119000 });
       mockGetLatestOtp.mockResolvedValue(existingOtp);
 
       const result = await handler(
@@ -592,8 +597,8 @@ describe("generate-otp handler", () => {
       expect(otp).not.toBe(existingOtp.otp);
     });
 
-    it("reuses existing OTP when it expires exactly at now + 120", async () => {
-      const existingOtp = makeExistingOtp({ expiresAt: now + 120 });
+    it("reuses existing OTP when it expires exactly at now + 120000ms", async () => {
+      const existingOtp = makeExistingOtp({ expiresAt: nowMs + 120000 });
       mockGetLatestOtp.mockResolvedValue(existingOtp);
 
       const result = await handler(
@@ -616,10 +621,11 @@ describe("generate-otp handler", () => {
 
       expect(result.statusCode).toBe(200);
 
-      const { otp, expiresAt, lockout } = JSON.parse(result.body);
+      const { id, otp, expiresAt, lockout } = JSON.parse(result.body);
 
+      expect(id).toEqual(expect.any(String));
       expect(otp).toMatch(/^\d{6}$/);
-      expect(expiresAt).toBe(now + 900);
+      expect(expiresAt).toBe(nowMs + 900000);
       expect(lockout).toBeNull();
     });
   });

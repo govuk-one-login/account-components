@@ -21,7 +21,7 @@ describe("internalApi", () => {
 
     mockRequest = {
       headers: {},
-      body: { expiresIn: 300 },
+      body: { expiresIn: 300000 },
       query: { source: "account-delete" },
     };
 
@@ -47,27 +47,32 @@ describe("internalApi", () => {
     };
 
     it("should return otp and expires with provided expiresIn", async () => {
-      const before = Math.floor(Date.now() / 1000);
+      const before = Date.now();
       await getHandler()(mockRequest, mockReply);
 
       expect(mockReply.send).toHaveBeenCalledWith(
-        expect.objectContaining({ otp: "192837", expiresAt: before + 300 }),
+        expect.objectContaining({
+          id: expect.any(String),
+          otp: "192837",
+          expiresAt: before + 300000,
+        }),
       );
     });
 
-    it("should default expiresIn to 900 when not provided", async () => {
+    it("should default expiresIn to 900000ms when not provided", async () => {
       mockRequest.body = {};
-      const before = Math.floor(Date.now() / 1000);
+      const before = Date.now();
       await getHandler()(mockRequest, mockReply);
 
       const sent = (
         vi.mocked(mockReply.send)?.mock.calls[0] as [
-          { otp: string; expiresAt: number },
+          { id: string; otp: string; expiresAt: number },
         ]
       )[0];
 
+      expect(sent.id).toStrictEqual(expect.any(String));
       expect(sent.otp).toBe("192837");
-      expect(sent.expiresAt).toBeGreaterThanOrEqual(before + 900);
+      expect(sent.expiresAt).toBeGreaterThanOrEqual(before + 900000);
     });
 
     it("should return 400 for invalid body", async () => {
@@ -102,6 +107,7 @@ describe("internalApi", () => {
 
       expect(mockReply.send).toHaveBeenCalledWith(
         expect.objectContaining({
+          id: expect.any(String),
           otp: "192837",
           lockout: expect.objectContaining({
             id: expect.any(String),
@@ -120,7 +126,7 @@ describe("internalApi", () => {
       await getHandler()(mockRequest, mockReply);
 
       expect(mockReply.send).toHaveBeenCalledWith(
-        expect.objectContaining({ otp: "192837" }),
+        expect.objectContaining({ id: expect.any(String), otp: "192837" }),
       );
     });
   });
@@ -136,7 +142,9 @@ describe("internalApi", () => {
     it("should return { valid: true } when no token is provided", async () => {
       await getHandler()(mockRequest, mockReply);
 
-      expect(mockReply.send).toHaveBeenCalledWith({ valid: true });
+      expect(mockReply.send).toHaveBeenCalledWith(
+        expect.objectContaining({ id: expect.any(String), valid: true }),
+      );
     });
 
     it("should return 403 for too_many_incorrect_otps_entered scenario", async () => {
@@ -158,7 +166,9 @@ describe("internalApi", () => {
       };
       await getHandler()(mockRequest, mockReply);
 
-      expect(mockReply.send).toHaveBeenCalledWith({ valid: false });
+      expect(mockReply.send).toHaveBeenCalledWith(
+        expect.objectContaining({ id: expect.any(String), valid: false }),
+      );
     });
 
     it("should return { valid: false } and lockout for incorrect_otp_with_lockout scenario", async () => {
@@ -169,6 +179,7 @@ describe("internalApi", () => {
 
       expect(mockReply.send).toHaveBeenCalledWith(
         expect.objectContaining({
+          id: expect.any(String),
           valid: false,
           lockout: expect.objectContaining({
             id: expect.any(String),
@@ -186,7 +197,9 @@ describe("internalApi", () => {
       };
       await getHandler()(mockRequest, mockReply);
 
-      expect(mockReply.send).toHaveBeenCalledWith({ valid: true });
+      expect(mockReply.send).toHaveBeenCalledWith(
+        expect.objectContaining({ id: expect.any(String), valid: true }),
+      );
     });
   });
 
@@ -201,7 +214,9 @@ describe("internalApi", () => {
     it("should return { valid: true } when no token is provided", async () => {
       await getHandler()(mockRequest, mockReply);
 
-      expect(mockReply.send).toHaveBeenCalledWith({ valid: true });
+      expect(mockReply.send).toHaveBeenCalledWith(
+        expect.objectContaining({ id: expect.any(String), valid: true }),
+      );
     });
 
     it("should return 403 for too_many_incorrect_passwords_entered scenario", async () => {
@@ -225,7 +240,9 @@ describe("internalApi", () => {
       };
       await getHandler()(mockRequest, mockReply);
 
-      expect(mockReply.send).toHaveBeenCalledWith({ valid: false });
+      expect(mockReply.send).toHaveBeenCalledWith(
+        expect.objectContaining({ id: expect.any(String), valid: false }),
+      );
     });
 
     it("should return { valid: false } and lockout for incorrect_password_with_lockout scenario", async () => {
@@ -237,6 +254,7 @@ describe("internalApi", () => {
 
       expect(mockReply.send).toHaveBeenCalledWith(
         expect.objectContaining({
+          id: expect.any(String),
           valid: false,
           lockout: expect.objectContaining({
             id: expect.any(String),
@@ -255,7 +273,9 @@ describe("internalApi", () => {
       };
       await getHandler()(mockRequest, mockReply);
 
-      expect(mockReply.send).toHaveBeenCalledWith({ valid: true });
+      expect(mockReply.send).toHaveBeenCalledWith(
+        expect.objectContaining({ id: expect.any(String), valid: true }),
+      );
     });
   });
 
