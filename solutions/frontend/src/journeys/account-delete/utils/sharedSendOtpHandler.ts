@@ -43,7 +43,7 @@ export async function sharedSendOtpHandler(
   }
 
   await sendNotification({
-    notificationType: NotificationType.OTP,
+    notificationType: NotificationType.CONFIRM_YOUR_EMAIL,
     emailAddress: request.session.claims.email,
     otp: response.result.otp,
   });

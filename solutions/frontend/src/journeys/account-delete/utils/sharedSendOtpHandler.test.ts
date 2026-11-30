@@ -19,7 +19,7 @@ vi.mock(
 
 // @ts-expect-error
 vi.mock(import("../../../../../commons/utils/notifications/index.js"), () => ({
-  NotificationType: { OTP: "OTP" },
+  NotificationType: { CONFIRM_YOUR_EMAIL: "CONFIRM_YOUR_EMAIL" },
   sendNotification: mockSendNotification,
 }));
 
@@ -68,7 +68,7 @@ describe("sharedSendOtpHandler", () => {
       source: "account-delete",
     });
     expect(mockSendNotification).toHaveBeenCalledWith({
-      notificationType: "OTP",
+      notificationType: "CONFIRM_YOUR_EMAIL",
       emailAddress: "test@example.com",
       otp: "123456",
     });

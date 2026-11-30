@@ -59,7 +59,7 @@ Then("I receive an email containing an OTP", async ({ scenarioData }) => {
     await notificationSent({
       emailAddress: scenarioData.uniqueUser.email,
       sqsMessageParams: {
-        notificationType: "OTP",
+        notificationType: "CONFIRM_YOUR_EMAIL",
         otherProperties: {
           otp: v.literal(otp),
         },

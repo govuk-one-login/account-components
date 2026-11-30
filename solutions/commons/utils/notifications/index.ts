@@ -5,7 +5,7 @@ import assert from "node:assert";
 export enum NotificationType {
   CREATE_PASSKEY_WITH_DISPLAY_NAME = "CREATE_PASSKEY_WITH_DISPLAY_NAME",
   CREATE_PASSKEY_WITHOUT_DISPLAY_NAME = "CREATE_PASSKEY_WITHOUT_DISPLAY_NAME",
-  OTP = "OTP",
+  CONFIRM_YOUR_EMAIL = "CONFIRM_YOUR_EMAIL",
 }
 
 export const notifyTemplateIDsSchema = v.pipe(
