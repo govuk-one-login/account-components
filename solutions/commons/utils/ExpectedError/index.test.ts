@@ -33,8 +33,8 @@ describe("expectedError", () => {
   });
 
   it("does not set statusCode when not provided", () => {
-    expect("statusCode" in new ExpectedError("msg", "EXPECTED_ERROR_FOO")).toBe(
-      false,
-    );
+    expect(
+      new ExpectedError("msg", "EXPECTED_ERROR_FOO").statusCode,
+    ).toBeUndefined();
   });
 });

@@ -173,7 +173,7 @@ describe("confirm handlers", () => {
           mockRequest as FastifyRequest,
           mockReply as FastifyReply,
         ),
-      ).rejects.toThrow("EXPECTED_ERROR_SSAD_RESET_PASSWORD_INTERVENTION");
+      ).rejects.toThrow("Reset password intervention active");
 
       expect(mockDeleteAccount).not.toHaveBeenCalled();
       expect(mockCompleteJourney).not.toHaveBeenCalled();
