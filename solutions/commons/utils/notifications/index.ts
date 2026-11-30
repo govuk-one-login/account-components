@@ -52,7 +52,7 @@ export const messageSchema = v.variant("notificationType", [
   ),
   v.pipe(
     v.object({
-      notificationType: v.literal(NotificationType.OTP),
+      notificationType: v.literal(NotificationType.CONFIRM_YOUR_EMAIL),
       emailAddress: v.pipe(v.string(), v.email()),
       otp: v.string(),
     }),
