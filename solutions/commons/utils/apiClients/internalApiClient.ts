@@ -36,9 +36,7 @@ export class InternalApiClient extends JsonApiClient {
 
     this.baseUrl = process.env["INTERNAL_API_URL"];
 
-    this.commonHeaders = {
-      "Content-Type": "application/json",
-    };
+    this.commonHeaders = {};
 
     // The access token is not used by the real internal API, only by
     // the stub version where it contains information about which scenario
@@ -71,7 +69,9 @@ export class InternalApiClient extends JsonApiClient {
           `${this.baseUrl}/generate-otp/${publicSubjectId}`,
           {
             method: "POST",
-            headers: this.commonHeaders,
+            headers: Object.assign({}, this.commonHeaders, {
+              "Content-Type": "application/json",
+            }),
             body: JSON.stringify(body),
           },
         );
@@ -124,7 +124,9 @@ export class InternalApiClient extends JsonApiClient {
           `${this.baseUrl}/check-otp/${publicSubjectId}`,
           {
             method: "POST",
-            headers: this.commonHeaders,
+            headers: Object.assign({}, this.commonHeaders, {
+              "Content-Type": "application/json",
+            }),
             body: JSON.stringify(body),
           },
         );
@@ -186,6 +188,7 @@ export class InternalApiClient extends JsonApiClient {
             method: "POST",
             headers: Object.assign({}, this.commonHeaders, {
               "x-adapi-accesstoken": adapiAccessToken,
+              "Content-Type": "application/json",
             }),
             body: JSON.stringify(body),
           },

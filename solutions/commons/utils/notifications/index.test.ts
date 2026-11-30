@@ -37,6 +37,21 @@ describe("sendNotification", () => {
     });
   });
 
+  it("should send OTP message to SQS queue", async () => {
+    const message = {
+      emailAddress: "test@example.com",
+      notificationType: NotificationType.OTP,
+      otp: "123456",
+    } as const;
+
+    await sendNotification(message);
+
+    expect(mockSendMessage).toHaveBeenCalledWith({
+      QueueUrl: "https://sqs.eu-west-2.amazonaws.com/123456789012/test-queue",
+      MessageBody: JSON.stringify(message),
+    });
+  });
+
   it("should throw error when NOTIFICATIONS_QUEUE_URL is not set", async () => {
     delete process.env["NOTIFICATIONS_QUEUE_URL"];
 

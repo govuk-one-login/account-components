@@ -2,8 +2,24 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { FastifyRequest, FastifyReply } from "fastify";
 
 const mockDeleteAccount = vi.fn();
+const mockGetUserAisStatus = vi.fn();
 const mockCompleteJourney = vi.fn();
 const mockCompleteJourneyActionSuccessfully = vi.fn();
+const mockCompleteAllJourneyActionsUnsuccessfully = vi.fn();
+
+// @ts-expect-error
+vi.mock(
+  import("../../../../../commons/utils/apiClients/accountInterventionsServiceApiClient.js"),
+  () => ({
+    AccountInterventionsServiceApiClient: vi
+      .fn()
+      .mockImplementation(function () {
+        return {
+          getUserAisStatus: mockGetUserAisStatus,
+        };
+      }),
+  }),
+);
 
 // @ts-expect-error
 vi.mock(
@@ -24,6 +40,8 @@ vi.mock(import("../../utils/completeJourney.js"), () => ({
 vi.mock(import("../../utils/journeyActions.js"), async (importOriginal) => ({
   ...(await importOriginal()),
   completeJourneyActionSuccessfully: mockCompleteJourneyActionSuccessfully,
+  completeAllJourneyActionsUnsuccessfully:
+    mockCompleteAllJourneyActionsUnsuccessfully,
 }));
 
 const { confirmGetHandler, confirmPostHandler } = await import("./confirm.js");
@@ -41,6 +59,8 @@ describe("confirm handlers", () => {
         claims: {
           account_management_api_access_token: "test-token",
           account_data_api_access_token: "test-adapi-token",
+          account_interventions_service_api_access_token: "test-ais-token",
+          sub: "test-sub",
           public_sub: "test-public-sub",
           redirect_uri: "https://example.com/callback",
           state: "test-state",
@@ -81,6 +101,15 @@ describe("confirm handlers", () => {
   });
 
   describe("confirmPostHandler", () => {
+    beforeEach(() => {
+      mockGetUserAisStatus.mockResolvedValue({
+        success: true,
+        result: {
+          state: { blocked: false, suspended: false },
+        },
+      });
+    });
+
     it("should delete account and complete journey when successful", async () => {
       // @ts-expect-error
       mockRequest.session.journeyActions = [
@@ -112,6 +141,104 @@ describe("confirm handlers", () => {
         true,
       );
       expect(result).toBe(mockReply);
+    });
+
+    it("should throw when getUserAisStatus fails", async () => {
+      mockGetUserAisStatus.mockResolvedValue({
+        success: false,
+        error: "AIS unavailable",
+      });
+
+      await expect(
+        confirmPostHandler(
+          mockRequest as FastifyRequest,
+          mockReply as FastifyReply,
+        ),
+      ).rejects.toThrow("AIS unavailable");
+
+      expect(mockDeleteAccount).not.toHaveBeenCalled();
+      expect(mockCompleteJourney).not.toHaveBeenCalled();
+    });
+
+    it("should throw ExpectedError when reset password intervention is active", async () => {
+      mockGetUserAisStatus.mockResolvedValue({
+        success: true,
+        result: {
+          state: { blocked: false, suspended: true, resetPassword: true },
+        },
+      });
+
+      await expect(
+        confirmPostHandler(
+          mockRequest as FastifyRequest,
+          mockReply as FastifyReply,
+        ),
+      ).rejects.toThrow("Reset password intervention active");
+
+      expect(mockDeleteAccount).not.toHaveBeenCalled();
+      expect(mockCompleteJourney).not.toHaveBeenCalled();
+    });
+
+    it("should complete all journey actions unsuccessfully and complete journey when account is blocked", async () => {
+      const aisResult = {
+        state: { blocked: true, suspended: false },
+      };
+      mockGetUserAisStatus.mockResolvedValue({
+        success: true,
+        result: aisResult,
+      });
+      mockCompleteJourney.mockResolvedValue(mockReply);
+
+      const result = await confirmPostHandler(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply,
+      );
+
+      expect(mockCompleteAllJourneyActionsUnsuccessfully).toHaveBeenCalledWith(
+        expect.objectContaining({
+          extras: { accountInterventionsStatus: aisResult },
+        }),
+        mockRequest,
+        mockReply,
+      );
+      expect(mockCompleteJourney).toHaveBeenCalledWith(
+        mockRequest,
+        mockReply,
+        false,
+      );
+      expect(result).toBe(mockReply);
+      expect(mockDeleteAccount).not.toHaveBeenCalled();
+    });
+
+    it("should complete all journey actions unsuccessfully and complete journey when account is suspended", async () => {
+      const aisResult = {
+        state: { blocked: false, suspended: true, resetPassword: false },
+      };
+      mockGetUserAisStatus.mockResolvedValue({
+        success: true,
+        result: aisResult,
+      });
+      mockCompleteJourney.mockResolvedValue(mockReply);
+
+      const result = await confirmPostHandler(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply,
+      );
+
+      expect(mockCompleteAllJourneyActionsUnsuccessfully).toHaveBeenCalledWith(
+        expect.objectContaining({
+          extras: { accountInterventionsStatus: aisResult },
+        }),
+        mockRequest,
+        mockReply,
+      );
+      expect(mockCompleteJourney).toHaveBeenCalledWith(
+        mockRequest,
+        mockReply,
+        false,
+      );
+      expect(result).toBe(mockReply);
+      expect(mockDeleteAccount).not.toHaveBeenCalled();
     });
 
     it("should throw error when deleteAccount fails", async () => {

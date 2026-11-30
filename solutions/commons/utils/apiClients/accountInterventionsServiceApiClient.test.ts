@@ -88,7 +88,6 @@ describe("accountInterventionsServiceApiClient", () => {
           "https://api.example.com/ais/test-common-subject-id",
           {
             headers: {
-              "Content-Type": "application/json",
               Authorization: `Bearer ${mockAccessToken}`,
             },
           },
@@ -112,9 +111,7 @@ describe("accountInterventionsServiceApiClient", () => {
         expect(mockThisFetch).toHaveBeenCalledWith(
           "https://api.example.com/ais/test-common-subject-id",
           {
-            headers: {
-              "Content-Type": "application/json",
-            },
+            headers: {},
           },
         );
       },
@@ -133,9 +130,7 @@ describe("accountInterventionsServiceApiClient", () => {
       expect(mockThisFetch).toHaveBeenCalledWith(
         "https://api.example.com/ais/test-common-subject-id",
         {
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: {},
         },
       );
     });

@@ -2,19 +2,26 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { Scope } from "../../../../../commons/utils/commonTypes.js";
 
-const mockSendOtpChallenge = vi.fn();
+const mockGenerateOTP = vi.fn();
+const mockSendNotification = vi.fn();
 
 // @ts-expect-error
 vi.mock(
-  import("../../../../../commons/utils/apiClients/accountManagementApiClient.js"),
+  import("../../../../../commons/utils/apiClients/internalApiClient.js"),
   () => ({
-    AccountManagementApiClient: vi.fn().mockImplementation(function () {
+    InternalApiClient: vi.fn().mockImplementation(function () {
       return {
-        sendOtpChallenge: mockSendOtpChallenge,
+        generateOTP: mockGenerateOTP,
       };
     }),
   }),
 );
+
+// @ts-expect-error
+vi.mock(import("../../../../../commons/utils/notifications/index.js"), () => ({
+  NotificationType: { OTP: "OTP" },
+  sendNotification: mockSendNotification,
+}));
 
 const { sharedSendOtpHandler } = await import("./sharedSendOtpHandler.js");
 
@@ -29,8 +36,9 @@ describe("sharedSendOtpHandler", () => {
       session: {
         // @ts-expect-error
         claims: {
-          account_management_api_access_token: "test-token",
+          internal_api_access_token: "test-token",
           public_sub: "test-public-sub",
+          email: "test@example.com",
         },
       },
     };
@@ -44,47 +52,36 @@ describe("sharedSendOtpHandler", () => {
     } as unknown as FastifyReply;
   });
 
-  it("should send OTP challenge and redirect to verify email address page on success", async () => {
-    mockSendOtpChallenge.mockResolvedValue({ success: true });
+  it("should generate OTP, send notification and redirect to verify email address page on success", async () => {
+    mockGenerateOTP.mockResolvedValue({
+      success: true,
+      result: { otp: "123456" },
+    });
 
     const result = await sharedSendOtpHandler(
       mockRequest as FastifyRequest,
       mockReply as FastifyReply,
     );
 
-    expect(mockSendOtpChallenge).toHaveBeenCalledWith("test-public-sub");
+    expect(mockGenerateOTP).toHaveBeenCalledWith({
+      publicSubjectId: "test-public-sub",
+      source: "account-delete",
+    });
+    expect(mockSendNotification).toHaveBeenCalledWith({
+      notificationType: "OTP",
+      emailAddress: "test@example.com",
+      otp: "123456",
+    });
     expect(mockReply.redirect).toHaveBeenCalledWith(
       "/reset-delete/check-email",
     );
     expect(result).toBe(mockReply);
   });
 
-  it("should send lockedOutSecurityCodeEnteredTooManyTimes event and redirect when TooManyEmailCodesEntered", async () => {
-    mockSendOtpChallenge.mockResolvedValue({
+  it("should send lockedOutSecurityCodeRequestedTooManyTimes event and redirect when TooManyOTPsRequested", async () => {
+    mockGenerateOTP.mockResolvedValue({
       success: false,
-      error: "TooManyEmailCodesEntered",
-    });
-
-    const result = await sharedSendOtpHandler(
-      mockRequest as FastifyRequest,
-      mockReply as FastifyReply,
-    );
-
-    expect(
-      mockReply.journeyStates?.[Scope.accountDelete]?.send,
-    ).toHaveBeenCalledWith({
-      type: "lockedOutSecurityCodeEnteredTooManyTimes",
-    });
-    expect(mockReply.redirect).toHaveBeenCalledWith(
-      "/reset-delete/security-code-entered-exceeded",
-    );
-    expect(result).toBe(mockReply);
-  });
-
-  it("should send lockedOutSecurityCodeRequestedTooManyTimes event and redirect when BlockedForEmailVerificationCodes", async () => {
-    mockSendOtpChallenge.mockResolvedValue({
-      success: false,
-      error: "BlockedForEmailVerificationCodes",
+      error: "TooManyOTPsRequested",
     });
 
     const result = await sharedSendOtpHandler(
@@ -103,10 +100,10 @@ describe("sharedSendOtpHandler", () => {
     expect(result).toBe(mockReply);
   });
 
-  it("should throw when sendOtpChallenge returns an unhandled error", async () => {
-    mockSendOtpChallenge.mockResolvedValue({
+  it("should throw when generateOTP returns an unhandled error", async () => {
+    mockGenerateOTP.mockResolvedValue({
       success: false,
-      error: "AccountManagementApiUnexpectedError",
+      error: "UnexpectedError",
     });
 
     await expect(
@@ -114,23 +111,11 @@ describe("sharedSendOtpHandler", () => {
         mockRequest as FastifyRequest,
         mockReply as FastifyReply,
       ),
-    ).rejects.toThrow("AccountManagementApiUnexpectedError");
+    ).rejects.toThrow("UnexpectedError");
   });
 
   it("should throw if session claims are not available", async () => {
     delete mockRequest.session;
-
-    await expect(
-      sharedSendOtpHandler(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply,
-      ),
-    ).rejects.toThrow();
-  });
-
-  it("should throw if access token is not available", async () => {
-    // @ts-expect-error
-    delete mockRequest.session.claims.account_management_api_access_token;
 
     await expect(
       sharedSendOtpHandler(

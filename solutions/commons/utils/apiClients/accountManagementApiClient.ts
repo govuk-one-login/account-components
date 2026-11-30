@@ -17,9 +17,7 @@ export class AccountManagementApiClient extends JsonApiClient {
 
     this.baseUrl = process.env["ACCOUNT_MANAGEMENT_API_URL"];
 
-    this.commonHeaders = {
-      "Content-Type": "application/json",
-    };
+    this.commonHeaders = {};
 
     // The access token is not used by the real account management API, only by
     // the stub version where it contains information about which scenario
@@ -30,42 +28,6 @@ export class AccountManagementApiClient extends JsonApiClient {
     ) {
       this.commonHeaders.Authorization = `Bearer ${accessToken}`;
     }
-  }
-
-  async authenticate(emailAddress: string, password: string) {
-    return this.logOnError("authenticate", async () => {
-      try {
-        const response = await this.fetch(`${this.baseUrl}/authenticate`, {
-          method: "POST",
-          headers: this.commonHeaders,
-          body: JSON.stringify({
-            email: emailAddress,
-            password,
-          }),
-        });
-
-        const errorsCodesMap = {
-          "1001": "RequestIsMissingParameters",
-          "1010": "AccountDoesNotExist",
-          "1008": "InvalidLoginCredentials",
-          "1084": "UserAccountBlocked",
-          "1083": "UserAccountSuspended",
-          "1085": "AccountInterventionsUnexpectedError",
-          "1094": "ExceededIncorrectPasswordSubmissionLimit",
-        } as const;
-
-        return await AccountManagementApiClient.processResponse(
-          response,
-          AccountManagementApiClient.undefinedSchema,
-          errorsCodesMap,
-        );
-      } catch (error) {
-        return {
-          ...AccountManagementApiClient.unknownError,
-          errorDetails: error,
-        };
-      }
-    });
   }
 
   async deleteAccount(adapiAccessToken: string, publicSubjectId: string) {
@@ -86,77 +48,6 @@ export class AccountManagementApiClient extends JsonApiClient {
           "4010": "UnauthorizedRequest",
           "1056": "UserNotFoundOrNoMatch",
           "5000": "InternalServerError",
-        } as const;
-
-        return await AccountManagementApiClient.processResponse(
-          response,
-          AccountManagementApiClient.undefinedSchema,
-          errorsCodesMap,
-        );
-      } catch (error) {
-        return {
-          ...AccountManagementApiClient.unknownError,
-          errorDetails: error,
-        };
-      }
-    });
-  }
-
-  async sendOtpChallenge(publicSubjectId: string) {
-    return this.logOnError("sendOtpChallenge", async () => {
-      try {
-        const response = await this.fetch(
-          `${this.baseUrl}/send-otp-challenge/${publicSubjectId}`,
-          {
-            method: "POST",
-            headers: this.commonHeaders,
-            body: JSON.stringify({
-              mfaMethodType: "EMAIL",
-            }),
-          },
-        );
-
-        const errorsCodesMap = {
-          "1001": "RequestIsMissingParameters",
-          "1092": "BlockedForEmailVerificationCodes",
-          "1093": "TooManyEmailCodesEntered",
-          "1079": "InvalidPrincipalInRequest",
-          "1071": "AccountManagementApiUnexpectedError",
-        } as const;
-
-        return await AccountManagementApiClient.processResponse(
-          response,
-          AccountManagementApiClient.undefinedSchema,
-          errorsCodesMap,
-        );
-      } catch (error) {
-        return {
-          ...AccountManagementApiClient.unknownError,
-          errorDetails: error,
-        };
-      }
-    });
-  }
-
-  async verifyOtpChallenge(publicSubjectId: string, otp: string) {
-    return this.logOnError("verifyOtpChallenge", async () => {
-      try {
-        const response = await this.fetch(
-          `${this.baseUrl}/verify-otp-challenge/${publicSubjectId}`,
-          {
-            method: "POST",
-            headers: this.commonHeaders,
-            body: JSON.stringify({
-              otp,
-              mfaMethodType: "EMAIL",
-            }),
-          },
-        );
-
-        const errorsCodesMap = {
-          "1001": "RequestIsMissingParameters",
-          "1020": "InvalidOTPCode",
-          "1093": "TooManyEmailCodesEntered",
         } as const;
 
         return await AccountManagementApiClient.processResponse(

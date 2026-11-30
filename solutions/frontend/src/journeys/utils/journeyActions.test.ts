@@ -552,6 +552,8 @@ describe("journeyActions", () => {
               state: {
                 blocked: true,
                 suspended: false,
+                resetPassword: false,
+                reproveIdentity: false,
               },
             },
           },
@@ -573,6 +575,8 @@ describe("journeyActions", () => {
                 state: {
                   blocked: true,
                   suspended: false,
+                  resetPassword: false,
+                  reproveIdentity: false,
                 },
               },
             },
@@ -592,6 +596,8 @@ describe("journeyActions", () => {
                 state: {
                   blocked: true,
                   suspended: false,
+                  resetPassword: false,
+                  reproveIdentity: false,
                 },
               },
             },
