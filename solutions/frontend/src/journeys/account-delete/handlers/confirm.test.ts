@@ -42,6 +42,7 @@ describe("confirm handlers", () => {
           account_management_api_access_token: "test-token",
           account_data_api_access_token: "test-adapi-token",
           public_sub: "test-public-sub",
+          rp_client_id: "test-rp-client-id",
           redirect_uri: "https://example.com/callback",
           state: "test-state",
         },
@@ -97,6 +98,8 @@ describe("confirm handlers", () => {
       expect(mockDeleteAccount).toHaveBeenCalledWith(
         "test-adapi-token",
         "test-public-sub",
+        "USER_INITIATED_SELF_SERVE",
+        "test-rp-client-id",
       );
       expect(mockCompleteJourneyActionSuccessfully).toHaveBeenCalledWith(
         {
@@ -130,6 +133,8 @@ describe("confirm handlers", () => {
       expect(mockDeleteAccount).toHaveBeenCalledWith(
         "test-adapi-token",
         "test-public-sub",
+        "USER_INITIATED_SELF_SERVE",
+        "test-rp-client-id",
       );
       expect(mockCompleteJourney).not.toHaveBeenCalled();
     });
@@ -151,6 +156,21 @@ describe("confirm handlers", () => {
     it("should throw error when account_data_api_access_token is missing", async () => {
       // @ts-expect-error
       delete mockRequest.session.claims.account_data_api_access_token;
+
+      await expect(
+        confirmPostHandler(
+          mockRequest as FastifyRequest,
+          mockReply as FastifyReply,
+        ),
+      ).rejects.toThrow();
+
+      expect(mockDeleteAccount).not.toHaveBeenCalled();
+      expect(mockCompleteJourney).not.toHaveBeenCalled();
+    });
+
+    it("should throw error when rp_client_id is missing", async () => {
+      // @ts-expect-error
+      delete mockRequest.session.claims.rp_client_id;
 
       await expect(
         confirmPostHandler(

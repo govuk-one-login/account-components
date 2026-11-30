@@ -263,6 +263,7 @@ describe("getJwtPayload", () => {
     expect(payload["extra"]).toBe("value");
     expect(payload["client_id"]).toBe("my-client-id");
     expect(payload["email"]).toBe("testuser@test.null.local");
+    expect(payload["rp_client_id"]).toBe("fake-rp-client-id");
     expect(payload["state"]).toBeTypeOf("string");
   });
 
