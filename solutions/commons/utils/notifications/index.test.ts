@@ -40,7 +40,7 @@ describe("sendNotification", () => {
   it("should send OTP message to SQS queue", async () => {
     const message = {
       emailAddress: "test@example.com",
-      notificationType: NotificationType.OTP,
+      notificationType: NotificationType.CONFIRM_YOUR_EMAIL,
       otp: "123456",
     } as const;
 
