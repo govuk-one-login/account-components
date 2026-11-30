@@ -92,7 +92,7 @@ describe("enterPassword handlers", () => {
 
       expect(mockCheckPassword).toHaveBeenCalledWith({
         publicSubjectId: "test-public-sub",
-        password: "validPassword123",
+        password: "validPassword123", // pragma: allowlist secret
         source: "account-delete",
         adapiAccessToken: "test-adapi-token",
       });
@@ -198,7 +198,7 @@ describe("enterPassword handlers", () => {
 
       expect(mockCheckPassword).toHaveBeenCalledWith({
         publicSubjectId: "test-public-sub",
-        password: "wrongPassword",
+        password: "wrongPassword", // pragma: allowlist secret
         source: "account-delete",
         adapiAccessToken: "test-adapi-token",
       });
