@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { paths } from "../../utils/paths.js";
+import { LockoutType } from "../../../../commons/utils/constants.js";
 
 export const accountDelete = function (fastify: FastifyInstance) {
   fastify.get(
@@ -100,31 +101,40 @@ export const accountDelete = function (fastify: FastifyInstance) {
     paths.journeys["account-delete"]
       .LOCKED_OUT_SECURITY_CODE_REQUESTED_TOO_MANY_TIMES
       .lockedOutSecurityCodeRequestedTooManyTimes.path,
-    async function (request, reply) {
-      return (
-        await import("../../handlers/lockouts/lockedOutSecurityCodeRequestedTooManyTimes.js")
-      ).getHandler(request, reply);
-    },
+    async (request, reply) =>
+      (await import("./utils/handleLockoutGetRoute.js")).handleLockoutGetRoute(
+        request,
+        reply,
+        LockoutType.TooManyOTPsRequested,
+        () =>
+          import("../../handlers/lockouts/lockedOutSecurityCodeRequestedTooManyTimes.js"),
+      ),
   );
 
   fastify.get(
     paths.journeys["account-delete"]
       .LOCKED_OUT_SECURITY_CODE_ENTERED_TOO_MANY_TIMES
       .lockedOutSecurityCodeEnteredTooManyTimes.path,
-    async function (request, reply) {
-      return (
-        await import("../../handlers/lockouts/lockedOutSecurityCodeEnteredTooManyTimes.js")
-      ).getHandler(request, reply);
-    },
+    async (request, reply) =>
+      (await import("./utils/handleLockoutGetRoute.js")).handleLockoutGetRoute(
+        request,
+        reply,
+        LockoutType.TooManyIncorrectOTPsEntered,
+        () =>
+          import("../../handlers/lockouts/lockedOutSecurityCodeEnteredTooManyTimes.js"),
+      ),
   );
 
   fastify.get(
     paths.journeys["account-delete"].LOCKED_OUT_PASSWORD_ENTERED_TOO_MANY_TIMES
       .lockedOutPasswordEnteredTooManyTimes.path,
-    async function (request, reply) {
-      return (
-        await import("../../handlers/lockouts/lockedOutPasswordEnteredTooManyTimes.js")
-      ).getHandler(request, reply);
-    },
+    async (request, reply) =>
+      (await import("./utils/handleLockoutGetRoute.js")).handleLockoutGetRoute(
+        request,
+        reply,
+        LockoutType.TooManyIncorrectPasswordsEntered,
+        () =>
+          import("../../handlers/lockouts/lockedOutPasswordEnteredTooManyTimes.js"),
+      ),
   );
 };
