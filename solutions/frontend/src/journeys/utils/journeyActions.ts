@@ -10,7 +10,7 @@ import type { DistributiveOmit } from "../../../../commons/utils/commonTypes.js"
 export const journeyActionNames = {
   testingJourneyAction: "testing-journey-action",
   emailOtp: "email-otp",
-  verifyPassword: "verify-password",
+  verifyPassword: "verify-password", // pragma: allowlist secret
   confirmDelete: "confirm-delete",
   passkeyCreate: "passkey-create",
 } as const;
