@@ -22,6 +22,7 @@ vi.mock(import("../../../../../commons/utils/notifications/index.js"), () => ({
   NotificationType: { CONFIRM_YOUR_EMAIL: "CONFIRM_YOUR_EMAIL" },
   sendNotification: mockSendNotification,
 }));
+
 const { sharedSendOtpHandler } = await import("./sharedSendOtpHandler.js");
 
 describe("sharedSendOtpHandler", () => {

@@ -8,7 +8,6 @@ import {
   NotificationType,
   sendNotification,
 } from "../../../../../commons/utils/notifications/index.js";
-import { completeJourneyActionSuccessfully } from "../../utils/journeyActions.js";
 
 export async function sharedSendOtpHandler(
   request: FastifyRequest,
