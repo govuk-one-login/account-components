@@ -43,7 +43,7 @@ export async function introductionGetHandler(
   }
 
   if (
-    response.result.find(
+    response.result.some(
       (lockout) => lockout.type === LockoutType.TooManyOTPsRequested,
     )
   ) {
@@ -57,7 +57,7 @@ export async function introductionGetHandler(
     );
     return reply;
   } else if (
-    response.result.find(
+    response.result.some(
       (lockout) => lockout.type === LockoutType.TooManyIncorrectOTPsEntered,
     )
   ) {
@@ -71,7 +71,7 @@ export async function introductionGetHandler(
     );
     return reply;
   } else if (
-    response.result.find(
+    response.result.some(
       (lockout) =>
         lockout.type === LockoutType.TooManyIncorrectPasswordsEntered,
     )

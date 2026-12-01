@@ -107,71 +107,42 @@ describe("introduction handlers", () => {
       ).rejects.toThrow("SomeError");
     });
 
-    it("should send lockedOutSecurityCodeRequestedTooManyTimes event and redirect when TooManyOTPsRequested lockout", async () => {
-      mockGetLockouts.mockResolvedValue({
-        success: true,
-        result: [{ type: "TooManyOTPsRequested" }],
-      });
+    it.each([
+      {
+        lockoutType: "TooManyOTPsRequested",
+        event: "lockedOutSecurityCodeRequestedTooManyTimes",
+        redirect: "/reset-delete/security-code-requested-too-many-times",
+      },
+      {
+        lockoutType: "TooManyIncorrectOTPsEntered",
+        event: "lockedOutSecurityCodeEnteredTooManyTimes",
+        redirect: "/reset-delete/security-code-entered-exceeded",
+      },
+      {
+        lockoutType: "TooManyIncorrectPasswordsEntered",
+        event: "lockedOutPasswordEnteredTooManyTimes",
+        redirect: "/reset-delete/password-entered-exceeded",
+      },
+    ])(
+      "should send $event event and redirect when $lockoutType lockout",
+      async ({ lockoutType, event, redirect }) => {
+        mockGetLockouts.mockResolvedValue({
+          success: true,
+          result: [{ type: lockoutType }],
+        });
 
-      const result = await introductionGetHandler(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply,
-      );
+        const result = await introductionGetHandler(
+          mockRequest as FastifyRequest,
+          mockReply as FastifyReply,
+        );
 
-      expect(
-        mockReply.journeyStates?.[Scope.accountDelete]?.send,
-      ).toHaveBeenCalledWith({
-        type: "lockedOutSecurityCodeRequestedTooManyTimes",
-      });
-      expect(mockReply.redirect).toHaveBeenCalledWith(
-        "/reset-delete/security-code-requested-too-many-times",
-      );
-      expect(result).toBe(mockReply);
-    });
-
-    it("should send lockedOutSecurityCodeEnteredTooManyTimes event and redirect when TooManyIncorrectOTPsEntered lockout", async () => {
-      mockGetLockouts.mockResolvedValue({
-        success: true,
-        result: [{ type: "TooManyIncorrectOTPsEntered" }],
-      });
-
-      const result = await introductionGetHandler(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply,
-      );
-
-      expect(
-        mockReply.journeyStates?.[Scope.accountDelete]?.send,
-      ).toHaveBeenCalledWith({
-        type: "lockedOutSecurityCodeEnteredTooManyTimes",
-      });
-      expect(mockReply.redirect).toHaveBeenCalledWith(
-        "/reset-delete/security-code-entered-exceeded",
-      );
-      expect(result).toBe(mockReply);
-    });
-
-    it("should send lockedOutPasswordEnteredTooManyTimes event and redirect when TooManyIncorrectPasswordsEntered lockout", async () => {
-      mockGetLockouts.mockResolvedValue({
-        success: true,
-        result: [{ type: "TooManyIncorrectPasswordsEntered" }],
-      });
-
-      const result = await introductionGetHandler(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply,
-      );
-
-      expect(
-        mockReply.journeyStates?.[Scope.accountDelete]?.send,
-      ).toHaveBeenCalledWith({
-        type: "lockedOutPasswordEnteredTooManyTimes",
-      });
-      expect(mockReply.redirect).toHaveBeenCalledWith(
-        "/reset-delete/password-entered-exceeded",
-      );
-      expect(result).toBe(mockReply);
-    });
+        expect(
+          mockReply.journeyStates?.[Scope.accountDelete]?.send,
+        ).toHaveBeenCalledWith({ type: event });
+        expect(mockReply.redirect).toHaveBeenCalledWith(redirect);
+        expect(result).toBe(mockReply);
+      },
+    );
 
     it("should throw if session claims are not available", async () => {
       delete mockRequest.session;
