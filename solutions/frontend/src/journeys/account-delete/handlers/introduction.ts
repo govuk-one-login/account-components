@@ -19,11 +19,7 @@ export async function introductionGetHandler(
   request: FastifyRequest,
   reply: FastifyReply,
 ) {
-  await startJourneyAction<"tempAccountDeleteAction">(
-    { action: "temp-account-delete-action" },
-    request,
-    reply,
-  );
+  await startJourneyAction<"emailOtp">({ action: "email-otp" }, request, reply);
 
   assert.ok(request.session.claims);
   assert.ok(reply.journeyStates?.[Scope.accountDelete]);

@@ -6,6 +6,7 @@ import {
   completeAllJourneyActionsUnsuccessfully,
   completeJourneyActionSuccessfully,
   unsuccessfulJourneyActionErrors,
+  startJourneyAction,
 } from "../../utils/journeyActions.js";
 import { AccountInterventionsServiceApiClient } from "../../../../../commons/utils/apiClients/accountInterventionsServiceApiClient.js";
 import { ExpectedError } from "../../../../../commons/utils/ExpectedError/index.js";
@@ -16,9 +17,15 @@ const render = async (reply: FastifyReply, options?: object) => {
 };
 
 export async function confirmGetHandler(
-  _request: FastifyRequest,
+  request: FastifyRequest,
   reply: FastifyReply,
 ) {
+  await startJourneyAction<"confirmDelete">(
+    { action: "confirm-delete" },
+    request,
+    reply,
+  );
+
   await render(reply);
   return reply;
 }
@@ -87,9 +94,9 @@ export async function confirmPostHandler(
     throw new Error(result.error);
   }
 
-  await completeJourneyActionSuccessfully<"tempAccountDeleteAction">(
+  await completeJourneyActionSuccessfully<"confirmDelete">(
     {
-      action: "temp-account-delete-action",
+      action: "confirm-delete",
       details: {},
     },
     request,

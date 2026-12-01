@@ -67,7 +67,7 @@ describe("introduction handlers", () => {
       );
 
       expect(mockStartJourneyAction).toHaveBeenCalledWith(
-        { action: "temp-account-delete-action" },
+        { action: "email-otp" },
         mockRequest,
         mockReply,
       );
