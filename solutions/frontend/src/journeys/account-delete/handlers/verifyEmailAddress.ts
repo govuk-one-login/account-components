@@ -10,10 +10,7 @@ import * as v from "valibot";
 import { Scope } from "../../../../../commons/utils/commonTypes.js";
 import { InternalApiClient } from "../../../../../commons/utils/apiClients/internalApiClient.js";
 import { LockoutType, Source } from "../../../../../commons/utils/constants.js";
-import {
-  completeJourneyActionSuccessfully,
-  startJourneyAction,
-} from "../../utils/journeyActions.js";
+import { completeJourneyActionSuccessfully } from "../../utils/journeyActions.js";
 
 const render = async (
   request: FastifyRequest,
@@ -41,12 +38,6 @@ export async function verifyEmailAddressGetHandler(
   request: FastifyRequest,
   reply: FastifyReply,
 ) {
-  await startJourneyAction<"verifyPassword">(
-    { action: "verify-password" },
-    request,
-    reply,
-  );
-
   await render(request, reply);
   return reply;
 }
@@ -128,18 +119,18 @@ export async function verifyEmailAddressPostHandler(
     return reply;
   }
 
-  reply.journeyStates[Scope.accountDelete].send({
-    type: "emailVerified",
-  });
-
-  await completeJourneyActionSuccessfully<"verifyPassword">(
+  await completeJourneyActionSuccessfully<"emailOtp">(
     {
-      action: "verify-password",
+      action: "email-otp",
       details: {},
     },
     request,
     reply,
   );
+
+  reply.journeyStates[Scope.accountDelete].send({
+    type: "emailVerified",
+  });
 
   reply.redirect(
     paths.journeys["account-delete"].NOT_AUTHENTICATED.enterPassword.path,

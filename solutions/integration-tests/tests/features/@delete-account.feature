@@ -58,7 +58,13 @@ Feature: Delete account
     """
     {
       "actions": [{
-        "action": "temp-account-delete-action",
+        "action": "email-otp",
+        "success": true
+      }, {
+        "action": "verify-password",
+        "success": true
+      }, {
+        "action": "confirm-delete",
         "success": true
       }],
       "scope": "account-delete",
@@ -82,7 +88,7 @@ Feature: Delete account
     """
     {
       "actions": [{
-        "action": "temp-account-delete-action",
+        "action": "email-otp",
         "details": {
           "error": {
             "code": 1002,
@@ -136,7 +142,7 @@ Feature: Delete account
     """
     {
       "actions": [{
-        "action": "temp-account-delete-action",
+        "action": "email-otp",
         "details": {
           "error": {
             "code": 1002,
@@ -196,7 +202,7 @@ Feature: Delete account
     """
     {
       "actions": [{
-        "action": "temp-account-delete-action",
+        "action": "email-otp",
         "details": {
           "error": {
             "code": 1002,
@@ -267,7 +273,13 @@ Feature: Delete account
     """
     {
       "actions": [{
-        "action": "temp-account-delete-action",
+        "action": "email-otp",
+        "success": true
+      }, {
+        "action": "verify-password",
+        "success": true
+      }, {
+        "action": "confirm-delete",
         "details": {
           "accountInterventionsStatus": {
             "state": {
@@ -314,7 +326,13 @@ Feature: Delete account
     """
     {
       "actions": [{
-        "action": "temp-account-delete-action",
+        "action": "email-otp",
+        "success": true
+      }, {
+        "action": "verify-password",
+        "success": true
+      }, {
+        "action": "confirm-delete",
         "details": {
           "accountInterventionsStatus": {
             "state": {

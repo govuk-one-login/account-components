@@ -49,15 +49,6 @@ export async function sharedSendOtpHandler(
     otp: response.result.otp,
   });
 
-  await completeJourneyActionSuccessfully<"emailOtp">(
-    {
-      action: "email-otp",
-      details: {},
-    },
-    request,
-    reply,
-  );
-
   reply.redirect(
     paths.journeys["account-delete"].EMAIL_NOT_VERIFIED.verifyEmailAddress.path,
   );

@@ -3,6 +3,15 @@ import type { FastifyRequest, FastifyReply } from "fastify";
 import { Scope } from "../../../../../commons/utils/commonTypes.js";
 
 const mockCheckPassword = vi.fn();
+const mockStartJourneyAction = vi.fn().mockResolvedValue(undefined);
+const mockCompleteJourneyActionSuccessfully = vi
+  .fn()
+  .mockResolvedValue(undefined);
+
+vi.mock(import("../../utils/journeyActions.js"), () => ({
+  startJourneyAction: mockStartJourneyAction,
+  completeJourneyActionSuccessfully: mockCompleteJourneyActionSuccessfully,
+}));
 
 // @ts-expect-error
 vi.mock(
@@ -51,12 +60,17 @@ describe("enterPassword handlers", () => {
   });
 
   describe("enterPasswordGetHandler", () => {
-    it("should render enter password template", async () => {
+    it("should call startJourneyAction, then render enter password template", async () => {
       const result = await enterPasswordGetHandler(
         mockRequest as FastifyRequest,
         mockReply as FastifyReply,
       );
 
+      expect(mockStartJourneyAction).toHaveBeenCalledWith(
+        { action: "verify-password" },
+        mockRequest,
+        mockReply,
+      );
       expect(mockReply.render).toHaveBeenCalledWith(
         "journeys/account-delete/templates/enterPassword.njk",
         undefined,
@@ -96,6 +110,11 @@ describe("enterPassword handlers", () => {
         source: "account-delete",
         adapiAccessToken: "test-adapi-token",
       });
+      expect(mockCompleteJourneyActionSuccessfully).toHaveBeenCalledWith(
+        { action: "verify-password", details: {} },
+        mockRequest,
+        mockReply,
+      );
       expect(
         mockReply.journeyStates?.[Scope.accountDelete]?.send,
       ).toHaveBeenCalledWith({

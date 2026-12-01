@@ -4,7 +4,6 @@ import { Scope } from "../../../../../commons/utils/commonTypes.js";
 
 const mockGenerateOTP = vi.fn();
 const mockSendNotification = vi.fn();
-const mockCompleteJourneyActionSuccessfully = vi.fn();
 
 // @ts-expect-error
 vi.mock(
@@ -23,11 +22,6 @@ vi.mock(import("../../../../../commons/utils/notifications/index.js"), () => ({
   NotificationType: { CONFIRM_YOUR_EMAIL: "CONFIRM_YOUR_EMAIL" },
   sendNotification: mockSendNotification,
 }));
-vi.mock(import("../../utils/journeyActions.js"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  completeJourneyActionSuccessfully: mockCompleteJourneyActionSuccessfully,
-}));
-
 const { sharedSendOtpHandler } = await import("./sharedSendOtpHandler.js");
 
 describe("sharedSendOtpHandler", () => {
@@ -77,11 +71,6 @@ describe("sharedSendOtpHandler", () => {
       emailAddress: "test@example.com",
       otp: "123456",
     });
-    expect(mockCompleteJourneyActionSuccessfully).toHaveBeenCalledWith(
-      { action: "email-otp", details: {} },
-      mockRequest,
-      mockReply,
-    );
     expect(mockReply.redirect).toHaveBeenCalledWith(
       "/reset-delete/check-email",
     );
