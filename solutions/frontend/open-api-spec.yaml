@@ -185,6 +185,7 @@ components:
         - `public_sub` (string): Public subject identifier
         - `email` (string): User email address
         - `channel` ("web" | "strategic_app" | "generic_app", optional): Channel the user is coming via (defaults to "web")
+        - `rp_client_id` (string: optional): The client ID of the One Login relying party which initiated the journey
       required: true
       schema:
         type: string
