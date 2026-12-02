@@ -28,8 +28,7 @@ export const internalApi = function (app: FastifyInstance) {
     }
 
     const otp = "192837";
-    const expiresAt =
-      Math.floor(Date.now() / 1000) + (body.output.expiresIn ?? 900);
+    const expiresAt = Date.now() + (body.output.expiresIn ?? 900000);
 
     const token = getToken(request);
     if (token) {
@@ -44,14 +43,15 @@ export const internalApi = function (app: FastifyInstance) {
         return reply;
       } else if (claims["generateOTP_scenario"] === "successful_with_lockout") {
         reply.send({
+          id: randomUUID(),
           otp,
           expiresAt,
           lockout: {
             id: randomUUID(),
             source: body.output.source,
             type: "TooManyOTPsRequested",
-            lockedOutAt: Math.floor(Date.now() / 1000) - 60 * 15,
-            lockedOutUntil: Math.floor(Date.now() / 1000) + 60 * 15,
+            lockedOutAt: Date.now() - 60000 * 15,
+            lockedOutUntil: Date.now() + 60000 * 15,
           },
         });
         return reply;
@@ -59,6 +59,7 @@ export const internalApi = function (app: FastifyInstance) {
     }
 
     reply.send({
+      id: randomUUID(),
       otp,
       expiresAt,
     });
@@ -95,18 +96,20 @@ export const internalApi = function (app: FastifyInstance) {
         return reply;
       } else if (claims["checkOTP_scenario"] === "incorrect_otp") {
         reply.send({
+          id: randomUUID(),
           valid: false,
         });
         return reply;
       } else if (claims["checkOTP_scenario"] === "incorrect_otp_with_lockout") {
         reply.send({
+          id: randomUUID(),
           valid: false,
           lockout: {
             id: randomUUID(),
             source: body.output.source,
             type: "TooManyIncorrectOTPsEntered",
-            lockedOutAt: Math.floor(Date.now() / 1000) - 60 * 15,
-            lockedOutUntil: Math.floor(Date.now() / 1000) + 60 * 15,
+            lockedOutAt: Date.now() - 60000 * 15,
+            lockedOutUntil: Date.now() + 60000 * 15,
           },
         });
         return reply;
@@ -114,6 +117,7 @@ export const internalApi = function (app: FastifyInstance) {
     }
 
     reply.send({
+      id: randomUUID(),
       valid: true,
     });
     return reply;
@@ -154,6 +158,7 @@ export const internalApi = function (app: FastifyInstance) {
         claims["checkPassword_scenario"] === "incorrect_password" // pragma: allowlist secret
       ) {
         reply.send({
+          id: randomUUID(),
           valid: false,
         });
         return reply;
@@ -161,13 +166,14 @@ export const internalApi = function (app: FastifyInstance) {
         claims["checkPassword_scenario"] === "incorrect_password_with_lockout" // pragma: allowlist secret
       ) {
         reply.send({
+          id: randomUUID(),
           valid: false,
           lockout: {
             id: randomUUID(),
             source: body.output.source,
             type: "TooManyIncorrectPasswordsEntered",
-            lockedOutAt: Math.floor(Date.now() / 1000) - 60 * 15,
-            lockedOutUntil: Math.floor(Date.now() / 1000) + 60 * 15,
+            lockedOutAt: Date.now() - 60000 * 15,
+            lockedOutUntil: Date.now() + 60000 * 15,
           },
         });
         return reply;
@@ -175,6 +181,7 @@ export const internalApi = function (app: FastifyInstance) {
     }
 
     reply.send({
+      id: randomUUID(),
       valid: true,
     });
     return reply;
@@ -218,8 +225,8 @@ export const internalApi = function (app: FastifyInstance) {
             id: randomUUID(),
             source: queryParams.output.source,
             type: lockoutScenarios[claims["lockouts_scenario"]],
-            lockedOutAt: Math.floor(Date.now() / 1000) - 60 * 15,
-            lockedOutUntil: Math.floor(Date.now() / 1000) + 60 * 15,
+            lockedOutAt: Date.now() - 60000 * 15,
+            lockedOutUntil: Date.now() + 60000 * 15,
           },
         ]);
         return reply;

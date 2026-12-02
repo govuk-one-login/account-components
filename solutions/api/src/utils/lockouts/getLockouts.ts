@@ -18,7 +18,7 @@ export const getLockouts = async ({
   source: Source;
   type?: LockoutType | undefined;
 }) => {
-  const now = Math.floor(Date.now() / 1000);
+  const now = Date.now();
 
   const items: NonNullable<QueryOutput["Items"]> = [];
   let lastEvaluatedKey: QueryOutput["LastEvaluatedKey"] = undefined;

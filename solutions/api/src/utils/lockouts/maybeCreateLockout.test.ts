@@ -37,7 +37,8 @@ const getTransactItems = (): TransactItem[] =>
     .TransactItems;
 
 const NOW = new Date("2025-01-01T00:00:00.000Z");
-const NOW_SECONDS = Math.floor(NOW.getTime() / 1000);
+const NOW_MS = NOW.getTime();
+const NOW_SECS = Math.floor(NOW_MS / 1000);
 
 const makeItem = (
   overrides: Partial<v.InferOutput<typeof otpChecksDatabaseItem>> = {},
@@ -45,9 +46,9 @@ const makeItem = (
   id: "item-1",
   publicSubjectId: "sub-123",
   source: Source["account-delete"],
-  createdAt: NOW_SECONDS,
+  createdAt: NOW_MS,
   successful: false,
-  keepUntil: NOW_SECONDS + 31536000,
+  keepUntil: NOW_SECS + 31536000,
   ...overrides,
 });
 
@@ -62,8 +63,8 @@ const baseInput = {
     item: v.InferOutput<typeof otpChecksDatabaseItem>,
   ) => !item.successful,
   itemCountForLockout: 3,
-  window: 10800,
-  duration: 900,
+  window: 10800000,
+  duration: 900000,
 };
 
 describe("maybeCreateLockout", () => {
@@ -171,7 +172,7 @@ describe("maybeCreateLockout", () => {
       const items = [
         makeItem({ id: "1" }),
         makeItem({ id: "2" }),
-        makeItem({ id: "3", createdAt: NOW_SECONDS - baseInput.window }),
+        makeItem({ id: "3", createdAt: NOW_MS - baseInput.window }),
       ];
       mockQuery.mockResolvedValue({
         Items: items,
@@ -201,8 +202,8 @@ describe("maybeCreateLockout", () => {
         id: "test-uuid",
         source: Source["account-delete"],
         type: LockoutType.TooManyIncorrectOTPsEntered,
-        lockedOutAt: NOW_SECONDS,
-        lockedOutUntil: NOW_SECONDS + 900,
+        lockedOutAt: NOW_MS,
+        lockedOutUntil: NOW_MS + 900000,
       });
 
       const updatedIds = getTransactItems()
@@ -253,7 +254,7 @@ describe("maybeCreateLockout", () => {
       const items = [
         makeItem({ id: "1" }),
         makeItem({ id: "2" }),
-        makeItem({ id: "3", createdAt: NOW_SECONDS - baseInput.window }),
+        makeItem({ id: "3", createdAt: NOW_MS - baseInput.window }),
       ];
       mockQuery.mockResolvedValue({
         Items: items,
@@ -333,7 +334,7 @@ describe("maybeCreateLockout", () => {
       const items = [
         makeItem({ id: "1" }),
         makeItem({ id: "2" }),
-        makeItem({ id: "3", createdAt: NOW_SECONDS - baseInput.window }),
+        makeItem({ id: "3", createdAt: NOW_MS - baseInput.window }),
       ];
       mockQuery.mockResolvedValue({
         Items: items,
@@ -521,8 +522,8 @@ describe("maybeCreateLockout", () => {
         Item: expect.objectContaining({
           id: "test-uuid",
           publicSubjectId: "sub-123",
-          lockedOutAt: NOW_SECONDS,
-          lockedOutUntil: NOW_SECONDS + 900,
+          lockedOutAt: NOW_MS,
+          lockedOutUntil: NOW_MS + 900000,
           source: Source["account-delete"],
           type: LockoutType.TooManyIncorrectOTPsEntered,
         }),
@@ -608,8 +609,8 @@ describe("maybeCreateLockout", () => {
 
       const result = await maybeCreateLockout(baseInput);
 
-      expect(result?.lockedOutAt).toBe(NOW_SECONDS);
-      expect(result?.lockedOutUntil).toBe(NOW_SECONDS + 900);
+      expect(result?.lockedOutAt).toBe(NOW_MS);
+      expect(result?.lockedOutUntil).toBe(NOW_MS + 900000);
     });
 
     it("uses the duration parameter to calculate lockedOutUntil", async () => {
@@ -623,9 +624,12 @@ describe("maybeCreateLockout", () => {
         LastEvaluatedKey: undefined,
       });
 
-      const result = await maybeCreateLockout({ ...baseInput, duration: 1800 });
+      const result = await maybeCreateLockout({
+        ...baseInput,
+        duration: 1800000,
+      });
 
-      expect(result?.lockedOutUntil).toBe(NOW_SECONDS + 1800);
+      expect(result?.lockedOutUntil).toBe(NOW_MS + 1800000);
     });
   });
 });
