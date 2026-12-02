@@ -53,7 +53,7 @@ Mappings:
       LockoutsTablePublicSubjectIdIndexName: PublicSubjectId_Index
       OTPsTablePublicSubjectIdIndexName: PublicSubjectId_Index
       OTPChecksTablePublicSubjectIdIndexName: PublicSubjectId_Index
-      PasswordChecksTablePublicSubjectIdIndexName: PublicSubjectId_Index
+      PasswordChecksTablePublicSubjectIdIndexName: PublicSubjectId_Index # pragma: allowlist secret
     dev:
       dynatraceSecretArn: arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables # pragma: allowlist secret
       authorizeEndpointUrl: https://manage.dev.account.gov.uk/authorize
