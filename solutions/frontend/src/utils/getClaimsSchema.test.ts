@@ -547,6 +547,66 @@ describe("getClaimsSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("validates claims with rp_client_id present", () => {
+    const schema = getClaimsSchema(
+      mockAddMetricDimension,
+      mockClient,
+      redirectUri,
+      scope,
+      state,
+    );
+    const validClaims = {
+      client_id: "test-client",
+      iss: "test-client",
+      aud: "https://auth.example.com",
+      response_type: "code",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      iat: Math.floor(Date.now() / 1000) - 10,
+      redirect_uri: redirectUri,
+      scope: "account-delete",
+      state,
+      jti: "unique-jti",
+      sub: "user-123",
+      public_sub: "public-user-123",
+      email: "test@example.com",
+      rp_client_id: "some-rp-client",
+    };
+
+    const result = v.safeParse(schema, validClaims);
+
+    expect(result.success).toBe(true);
+  });
+
+  it("validates claims with rp_client_id as empty string", () => {
+    const schema = getClaimsSchema(
+      mockAddMetricDimension,
+      mockClient,
+      redirectUri,
+      scope,
+      state,
+    );
+    const validClaims = {
+      client_id: "test-client",
+      iss: "test-client",
+      aud: "https://auth.example.com",
+      response_type: "code",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      iat: Math.floor(Date.now() / 1000) - 10,
+      redirect_uri: redirectUri,
+      scope: "account-delete",
+      state,
+      jti: "unique-jti",
+      sub: "user-123",
+      public_sub: "public-user-123",
+      email: "test@example.com",
+      rp_client_id: "",
+    };
+
+    const result = v.safeParse(schema, validClaims);
+
+    expect(result.success).toBe(true);
+  });
+
   it("throws error when AUTHORIZE_ENDPOINT_URL is not set", () => {
     delete process.env["AUTHORIZE_ENDPOINT_URL"];
 

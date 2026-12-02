@@ -78,9 +78,13 @@ export async function confirmPostHandler(
     request.awsLambda?.event,
   );
 
+  assert.ok(request.session.claims.rp_client_id);
+
   const result = await accountManagementApiClient.deleteAccount(
     request.session.claims.account_data_api_access_token,
     request.session.claims.public_sub,
+    "USER_INITIATED_SELF_SERVE",
+    request.session.claims.rp_client_id,
   );
 
   if (!result.success) {

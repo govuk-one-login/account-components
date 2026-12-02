@@ -50,10 +50,10 @@ Mappings:
     all:
       AlertsStackName: build-notifications # The name of the alerting stack that contains SNS topics for alarms
       ApiStageName: v1 # The stage name of the API
-      LockoutsTablePublicSubjectIdIndexName: PublicSubjectId_Index
-      OTPsTablePublicSubjectIdIndexName: PublicSubjectId_Index
-      OTPChecksTablePublicSubjectIdIndexName: PublicSubjectId_Index
-      PasswordChecksTablePublicSubjectIdIndexName: PublicSubjectId_Index # pragma: allowlist secret
+      LockoutsTablePublicSubjectIdIndexName: PublicSubjectIdIndex
+      OTPsTablePublicSubjectIdIndexName: PublicSubjectIdIndex
+      OTPChecksTablePublicSubjectIdIndexName: PublicSubjectIdIndex
+      PasswordChecksTablePublicSubjectIdIndexName: PublicSubjectIdIndex # pragma: allowlist secret
     dev:
       dynatraceSecretArn: arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables # pragma: allowlist secret
       authorizeEndpointUrl: https://manage.dev.account.gov.uk/authorize

@@ -109,6 +109,7 @@ export const getClaimsSchema = (
     // the stub version where it contains information about which scenario
     // to simulate
     internal_api_access_token: v.optional(v.pipe(v.string(), v.nonEmpty())),
+    rp_client_id: v.optional(v.string()),
   });
 
   return claimsSchema;

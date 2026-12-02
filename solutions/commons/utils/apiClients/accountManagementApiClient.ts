@@ -30,7 +30,12 @@ export class AccountManagementApiClient extends JsonApiClient {
     }
   }
 
-  async deleteAccount(adapiAccessToken: string, publicSubjectId: string) {
+  async deleteAccount(
+    adapiAccessToken: string,
+    publicSubjectId: string,
+    reason: string,
+    rpClientId: string,
+  ) {
     return this.logOnError("deleteAccount", async () => {
       try {
         const response = await this.fetch(
@@ -39,6 +44,11 @@ export class AccountManagementApiClient extends JsonApiClient {
             method: "DELETE",
             headers: Object.assign({}, this.commonHeaders, {
               "X-ADAPI-AccessToken": adapiAccessToken,
+              "Content-Type": "application/json",
+            }),
+            body: JSON.stringify({
+              reason,
+              clientId: rpClientId,
             }),
           },
         );

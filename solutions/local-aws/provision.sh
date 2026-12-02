@@ -188,25 +188,25 @@ create_dynamodb_tables() {
   create_dynamodb_table "amc-Lockouts" \
     "AttributeName=id,AttributeType=S AttributeName=publicSubjectId,AttributeType=S AttributeName=lockedOutAt,AttributeType=N" \
     "$ID_KEY_SCHEMA" \
-    '[{"IndexName":"PublicSubjectId_Index","KeySchema":[{"AttributeName":"publicSubjectId","KeyType":"HASH"},{"AttributeName":"lockedOutAt","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}]' \
+    '[{"IndexName":"PublicSubjectIdIndex","KeySchema":[{"AttributeName":"publicSubjectId","KeyType":"HASH"},{"AttributeName":"lockedOutAt","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}]' \
     "keepUntil" &
 
   create_dynamodb_table "amc-OTPs" \
     "AttributeName=id,AttributeType=S AttributeName=publicSubjectId,AttributeType=S AttributeName=createdAt,AttributeType=N" \
     "$ID_KEY_SCHEMA" \
-    '[{"IndexName":"PublicSubjectId_Index","KeySchema":[{"AttributeName":"publicSubjectId","KeyType":"HASH"},{"AttributeName":"createdAt","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}]' \
+    '[{"IndexName":"PublicSubjectIdIndex","KeySchema":[{"AttributeName":"publicSubjectId","KeyType":"HASH"},{"AttributeName":"createdAt","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}]' \
     "keepUntil" &
 
   create_dynamodb_table "amc-OTP-Checks" \
     "AttributeName=id,AttributeType=S AttributeName=publicSubjectId,AttributeType=S AttributeName=createdAt,AttributeType=N" \
     "$ID_KEY_SCHEMA" \
-    '[{"IndexName":"PublicSubjectId_Index","KeySchema":[{"AttributeName":"publicSubjectId","KeyType":"HASH"},{"AttributeName":"createdAt","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}]' \
+    '[{"IndexName":"PublicSubjectIdIndex","KeySchema":[{"AttributeName":"publicSubjectId","KeyType":"HASH"},{"AttributeName":"createdAt","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}]' \
     "keepUntil" &
 
   create_dynamodb_table "amc-Password-Checks" \
     "AttributeName=id,AttributeType=S AttributeName=publicSubjectId,AttributeType=S AttributeName=createdAt,AttributeType=N" \
     "$ID_KEY_SCHEMA" \
-    '[{"IndexName":"PublicSubjectId_Index","KeySchema":[{"AttributeName":"publicSubjectId","KeyType":"HASH"},{"AttributeName":"createdAt","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}]' \
+    '[{"IndexName":"PublicSubjectIdIndex","KeySchema":[{"AttributeName":"publicSubjectId","KeyType":"HASH"},{"AttributeName":"createdAt","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}]' \
     "keepUntil" &
 
   create_dynamodb_table "amc-StubsOutputsTable" \

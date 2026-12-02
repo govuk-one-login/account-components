@@ -77,7 +77,7 @@ const incorrectOtp = "XXXXXX";
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const baseQuery = (publicSubjectId: string) => ({
-  IndexName: "PublicSubjectId_Index",
+  IndexName: "PublicSubjectIdIndex",
   KeyConditionExpression: "publicSubjectId = :publicSubjectId",
   ExpressionAttributeValues: { ":publicSubjectId": publicSubjectId },
   ScanIndexForward: false,
