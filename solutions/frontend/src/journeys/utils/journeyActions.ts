@@ -56,8 +56,8 @@ interface UnsuccessfulJourneyActionErrorExtras {
       state: {
         blocked: boolean;
         suspended: boolean;
-        resetPassword?: boolean;
-        reproveIdentity?: boolean;
+        resetPassword: boolean;
+        reproveIdentity: boolean;
       };
     };
   };

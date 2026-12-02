@@ -7,8 +7,9 @@ import {
   getFormErrorsList,
 } from "../../../utils/formErrorsHelpers.js";
 import * as v from "valibot";
-import { AccountManagementApiClient } from "../../../../../commons/utils/apiClients/accountManagementApiClient.js";
 import { Scope } from "../../../../../commons/utils/commonTypes.js";
+import { InternalApiClient } from "../../../../../commons/utils/apiClients/internalApiClient.js";
+import { LockoutType, Source } from "../../../../../commons/utils/constants.js";
 
 const render = async (
   request: FastifyRequest,
@@ -75,33 +76,19 @@ export async function verifyEmailAddressPostHandler(
   const body = bodyValidation.parsedValue;
 
   assert.ok(request.session.claims);
-  const accountManagementApiClient = new AccountManagementApiClient(
-    request.session.claims.account_management_api_access_token,
+  const internalApiClient = new InternalApiClient(
+    request.session.claims.internal_api_access_token,
     request.awsLambda?.event,
   );
 
-  const result = await accountManagementApiClient.verifyOtpChallenge(
-    request.session.claims.public_sub,
-    body.code,
-  );
+  const response = await internalApiClient.checkOTP({
+    publicSubjectId: request.session.claims.public_sub,
+    otp: body.code,
+    source: Source["account-delete"],
+  });
 
-  if (!result.success) {
-    if (result.error === "InvalidOTPCode") {
-      const formErrors = getFormErrors([
-        {
-          msg: request.i18n.t(
-            "journey:verifyEmailAddress.formErrors.incorrect",
-          ),
-          fieldId: "code",
-        },
-      ]);
-
-      await render(request, reply, {
-        errors: formErrors,
-        errorList: getFormErrorsList(formErrors),
-      });
-      return reply;
-    } else if (result.error === "TooManyEmailCodesEntered") {
+  if (!response.success) {
+    if (response.error === LockoutType.TooManyIncorrectOTPsEntered) {
       reply.journeyStates[Scope.accountDelete].send({
         type: "lockedOutSecurityCodeEnteredTooManyTimes",
       });
@@ -113,7 +100,22 @@ export async function verifyEmailAddressPostHandler(
       return reply;
     }
 
-    throw new Error(result.error);
+    throw new Error(response.error);
+  }
+
+  if (!response.result.valid) {
+    const formErrors = getFormErrors([
+      {
+        msg: request.i18n.t("journey:verifyEmailAddress.formErrors.incorrect"),
+        fieldId: "code",
+      },
+    ]);
+
+    await render(request, reply, {
+      errors: formErrors,
+      errorList: getFormErrorsList(formErrors),
+    });
+    return reply;
   }
 
   reply.journeyStates[Scope.accountDelete].send({

@@ -88,7 +88,6 @@ describe("accountDataApiClient", () => {
         "https://api.example.com/accounts/test-public-subject-id/authenticators/passkeys",
         {
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${mockAccessToken}`,
           },
         },

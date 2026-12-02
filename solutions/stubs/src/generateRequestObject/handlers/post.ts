@@ -32,13 +32,8 @@ export async function generateRequestObjectPost(
 
   authorizeRequestObject.account_management_api_access_token =
     await generateAccessToken({
-      authenticate_scenario: body.account_management_api_authenticate_scenario,
       deleteAccount_scenario:
         body.account_management_api_deleteAccount_scenario,
-      sendOtpChallenge_scenario:
-        body.account_management_api_sendOtpChallenge_scenario,
-      verifyOtpChallenge_scenario:
-        body.account_management_api_verifyOtpChallenge_scenario,
     });
   authorizeRequestObject.account_data_api_access_token =
     await generateAccessToken({
