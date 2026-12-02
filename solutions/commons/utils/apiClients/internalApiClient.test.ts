@@ -496,7 +496,7 @@ describe("internalApiClient", () => {
       expect(mockThisFetch).toHaveBeenCalledWith(
         `https://internal.example.com/lockouts/${publicSubjectId}?source=account-delete`,
         {
-          headers: { "Content-Type": "application/json" },
+          headers: {},
         },
       );
     });
@@ -515,7 +515,7 @@ describe("internalApiClient", () => {
       expect(mockThisFetch).toHaveBeenCalledWith(
         `https://internal.example.com/lockouts/${publicSubjectId}?source=account-delete&type=TooManyOTPsRequested`,
         {
-          headers: { "Content-Type": "application/json" },
+          headers: {},
         },
       );
     });

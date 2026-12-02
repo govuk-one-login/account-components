@@ -7,13 +7,9 @@ import {
   getFormErrorsList,
 } from "../../../utils/formErrorsHelpers.js";
 import * as v from "valibot";
-import { AccountManagementApiClient } from "../../../../../commons/utils/apiClients/accountManagementApiClient.js";
-import { completeJourney } from "../../utils/completeJourney.js";
-import {
-  completeAllJourneyActionsUnsuccessfully,
-  unsuccessfulJourneyActionErrors,
-} from "../../utils/journeyActions.js";
 import { Scope } from "../../../../../commons/utils/commonTypes.js";
+import { InternalApiClient } from "../../../../../commons/utils/apiClients/internalApiClient.js";
+import { LockoutType, Source } from "../../../../../commons/utils/constants.js";
 
 const render = async (reply: FastifyReply, options?: object) => {
   assert.ok(reply.render);
@@ -56,31 +52,22 @@ export async function enterPasswordPostHandler(
   const body = bodyValidation.parsedValue;
 
   assert.ok(request.session.claims);
-  const accountManagementApiClient = new AccountManagementApiClient(
-    request.session.claims.account_management_api_access_token,
+  const internalApiClient = new InternalApiClient(
+    request.session.claims.internal_api_access_token,
     request.awsLambda?.event,
   );
 
-  const result = await accountManagementApiClient.authenticate(
-    request.session.claims.email,
-    body.password,
-  );
+  assert.ok(request.session.claims.account_data_api_access_token);
 
-  if (!result.success) {
-    if (result.error === "InvalidLoginCredentials") {
-      const formErrors = getFormErrors([
-        {
-          msg: request.i18n.t("journey:enterPassword.formErrors.incorrect"),
-          fieldId: "password",
-        },
-      ]);
+  const response = await internalApiClient.checkPassword({
+    publicSubjectId: request.session.claims.public_sub,
+    password: body.password,
+    source: Source["account-delete"],
+    adapiAccessToken: request.session.claims.account_data_api_access_token,
+  });
 
-      await render(reply, {
-        errors: formErrors,
-        errorList: getFormErrorsList(formErrors),
-      });
-      return reply;
-    } else if (result.error === "ExceededIncorrectPasswordSubmissionLimit") {
+  if (!response.success) {
+    if (response.error === LockoutType.TooManyIncorrectPasswordsEntered) {
       reply.journeyStates[Scope.accountDelete].send({
         type: "lockedOutPasswordEnteredTooManyTimes",
       });
@@ -90,43 +77,24 @@ export async function enterPasswordPostHandler(
           .lockedOutPasswordEnteredTooManyTimes.path,
       );
       return reply;
-    } else if (result.error === "UserAccountSuspended") {
-      await completeAllJourneyActionsUnsuccessfully(
-        {
-          ...unsuccessfulJourneyActionErrors.accountHasInterventions,
-          extras: {
-            accountInterventionsStatus: {
-              state: {
-                blocked: false,
-                suspended: true,
-              },
-            },
-          },
-        },
-        request,
-        reply,
-      );
-      return await completeJourney(request, reply, false);
-    } else if (result.error === "UserAccountBlocked") {
-      await completeAllJourneyActionsUnsuccessfully(
-        {
-          ...unsuccessfulJourneyActionErrors.accountHasInterventions,
-          extras: {
-            accountInterventionsStatus: {
-              state: {
-                blocked: true,
-                suspended: false,
-              },
-            },
-          },
-        },
-        request,
-        reply,
-      );
-      return await completeJourney(request, reply, false);
     }
 
-    throw new Error(result.error);
+    throw new Error(response.error);
+  }
+
+  if (!response.result.valid) {
+    const formErrors = getFormErrors([
+      {
+        msg: request.i18n.t("journey:enterPassword.formErrors.incorrect"),
+        fieldId: "password",
+      },
+    ]);
+
+    await render(reply, {
+      errors: formErrors,
+      errorList: getFormErrorsList(formErrors),
+    });
+    return reply;
   }
 
   reply.journeyStates[Scope.accountDelete].send({

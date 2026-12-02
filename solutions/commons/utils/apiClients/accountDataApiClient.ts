@@ -19,7 +19,6 @@ export class AccountDataApiClient extends JsonApiClient {
     this.baseUrl = process.env["ACCOUNT_DATA_API_URL"];
 
     this.commonHeaders = {
-      "Content-Type": "application/json",
       Authorization: `Bearer ${accessToken}`,
     };
   }
@@ -79,7 +78,9 @@ export class AccountDataApiClient extends JsonApiClient {
           `${this.baseUrl}/accounts/${publicSubjectId}/authenticators/passkeys`,
           {
             method: "POST",
-            headers: this.commonHeaders,
+            headers: Object.assign({}, this.commonHeaders, {
+              "Content-Type": "application/json",
+            }),
             body: JSON.stringify(passkeyDetails),
           },
         );
@@ -115,7 +116,9 @@ export class AccountDataApiClient extends JsonApiClient {
           `${this.baseUrl}/accounts/${publicSubjectId}/authenticators/password/verify`,
           {
             method: "POST",
-            headers: this.commonHeaders,
+            headers: Object.assign({}, this.commonHeaders, {
+              "Content-Type": "application/json",
+            }),
             body: JSON.stringify({ password }),
           },
         );

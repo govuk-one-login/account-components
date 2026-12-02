@@ -43,9 +43,7 @@ export class AccountInterventionsServiceApiClient extends JsonApiClient {
 
     this.baseUrl = process.env["ACCOUNT_INTERVENTIONS_SERVICE_API_URL"];
 
-    this.commonHeaders = {
-      "Content-Type": "application/json",
-    };
+    this.commonHeaders = {};
 
     // The access token is not used by the real AIS API, only by
     // the stub version where it contains information about which scenario
