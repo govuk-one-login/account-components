@@ -129,6 +129,7 @@ describe("accountManagementApiClient", () => {
           method: "DELETE",
           headers: {
             Authorization: `Bearer ${mockAccessToken}`,
+            "Content-Type": "application/json",
             "X-ADAPI-AccessToken": adapiAccessToken,
           },
           body: JSON.stringify({
