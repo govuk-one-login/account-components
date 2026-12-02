@@ -152,7 +152,7 @@ const processNotification = async (
           message.emailAddress,
         )
       ) {
-        if (stubUrl === undefined) {
+        if (!stubUrl?.length) {
           logger.info("notification_would_have_been_sent", {
             reference,
             templateId,

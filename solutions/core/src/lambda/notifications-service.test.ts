@@ -596,6 +596,36 @@ describe("notifications-service", () => {
     delete process.env["NOTIFY_DONT_SEND_EMAILS_TO"];
   });
 
+  it("logs notification_would_have_been_sent and skips sending when email matches NOTIFY_DONT_SEND_EMAILS_TO but NOTIFY_STUB_URL is empty", async () => {
+    process.env["NOTIFY_DONT_SEND_EMAILS_TO"] = "@test\\.null\\.local$";
+    process.env["NOTIFY_STUB_URL"] = "";
+
+    const { handler } = await import("./notifications-service.js");
+
+    const message = {
+      emailAddress: "testuser@test.null.local",
+      notificationType: "WITH_PERSONALISATION",
+      name: "Test User",
+    };
+
+    const event = createSQSEvent([createSQSRecord(JSON.stringify(message))]);
+    const result = await handler(event);
+
+    expect(result.batchItemFailures).toHaveLength(0);
+    expect(mockSendEmail).not.toHaveBeenCalled();
+    expect(mockLogger.info).toHaveBeenCalledWith(
+      "notification_would_have_been_sent",
+      expect.objectContaining({
+        reference: expect.any(String),
+        templateId: "template-personalisation",
+        template: "WITH_PERSONALISATION",
+      }),
+    );
+
+    delete process.env["NOTIFY_DONT_SEND_EMAILS_TO"];
+    delete process.env["NOTIFY_STUB_URL"];
+  });
+
   it("sends notification when NOTIFY_DONT_SEND_EMAILS_TO is not set", async () => {
     delete process.env["NOTIFY_DONT_SEND_EMAILS_TO"];
     delete process.env["NOTIFY_STUB_URL"];
