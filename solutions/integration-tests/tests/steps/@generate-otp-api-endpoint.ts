@@ -3,6 +3,8 @@ import { bdd } from "./fixtures.js";
 import { getApiBaseUrl } from "../../utils/getApiBaseUrl.js";
 import * as v from "valibot";
 import { randomUUID } from "node:crypto";
+import assert from "node:assert";
+import { dbItemExists } from "../../utils/dbItemExists.js";
 
 const { When } = bdd;
 
@@ -22,6 +24,7 @@ const lockoutSchema = v.object({
 });
 
 const generateOTPResponseSchema = v.object({
+  id: v.string(),
   otp: v.string(),
   expiresAt: v.number(),
   lockout: v.optional(lockoutSchema),
@@ -31,7 +34,7 @@ const errorResponseSchema = v.object({
   code: v.number(),
 });
 
-const makeRequest = async (
+const generateOTP = async (
   publicSubjectId: string,
   body: Record<string, unknown>,
 ) => {
@@ -47,6 +50,23 @@ const defaultBody = { source: Source["account-delete"] };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const baseQuery = (publicSubjectId: string) => ({
+  IndexName: "PublicSubjectId_Index",
+  KeyConditionExpression: "publicSubjectId = :publicSubjectId",
+  ExpressionAttributeValues: { ":publicSubjectId": publicSubjectId },
+  ScanIndexForward: false,
+});
+
+const queryOTPs = (publicSubjectId: string) => ({
+  ...baseQuery(publicSubjectId),
+  TableName: "amc-OTPs",
+});
+
+const queryLockouts = (publicSubjectId: string) => ({
+  ...baseQuery(publicSubjectId),
+  TableName: "amc-Lockouts",
+});
+
 When(
   "I run the generate OTP endpoint scenario",
   async ({ scenarioData, $test }) => {
@@ -55,28 +75,28 @@ When(
 
     await $test.step("Invalid requests", async () => {
       const invalidRequests = [
-        makeRequest(publicSubjectId, {}),
-        makeRequest(publicSubjectId, { source: "invalid-source" }),
-        makeRequest(publicSubjectId, { ...defaultBody, expiresIn: 0 }),
-        makeRequest(publicSubjectId, { ...defaultBody, expiresIn: 1.5 }),
-        makeRequest(publicSubjectId, { ...defaultBody, lockoutDuration: 0 }),
-        makeRequest(publicSubjectId, {
+        generateOTP(publicSubjectId, {}),
+        generateOTP(publicSubjectId, { source: "invalid-source" }),
+        generateOTP(publicSubjectId, { ...defaultBody, expiresIn: 0 }),
+        generateOTP(publicSubjectId, { ...defaultBody, expiresIn: 1.5 }),
+        generateOTP(publicSubjectId, { ...defaultBody, lockoutDuration: 0 }),
+        generateOTP(publicSubjectId, {
           ...defaultBody,
           lockoutDuration: 1.5,
         }),
-        makeRequest(publicSubjectId, {
+        generateOTP(publicSubjectId, {
           ...defaultBody,
           maxAllowedBeforeLockout: { count: 0 },
         }),
-        makeRequest(publicSubjectId, {
+        generateOTP(publicSubjectId, {
           ...defaultBody,
           maxAllowedBeforeLockout: { count: 1.5 },
         }),
-        makeRequest(publicSubjectId, {
+        generateOTP(publicSubjectId, {
           ...defaultBody,
           maxAllowedBeforeLockout: { window: 0 },
         }),
-        makeRequest(publicSubjectId, {
+        generateOTP(publicSubjectId, {
           ...defaultBody,
           maxAllowedBeforeLockout: { window: 1.5 },
         }),
@@ -89,207 +109,289 @@ When(
       }
     });
 
-    const { otp: firstOtp, expiresAt: firstExpiresAt } = await $test.step(
+    const {
+      otp: firstOtp,
+      expiresAt: firstOtpExpiresAt,
+      id: firstOtpId,
+    } = await $test.step(
       "Generate OTP: issues a new OTP expiring in ~900s",
       async () => {
-        const before = Math.floor(Date.now() / 1000);
-        const res = await makeRequest(publicSubjectId, defaultBody);
-        const after = Math.floor(Date.now() / 1000);
+        const before = Date.now();
+        const res = await generateOTP(publicSubjectId, defaultBody);
+        const after = Date.now();
         expect(res.status).toBe(200);
         const body = v.parse(generateOTPResponseSchema, await res.json());
         expect(body.otp).toMatch(/^\d{6}$/);
-        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 900);
-        expect(body.expiresAt).toBeLessThanOrEqual(after + 900);
+        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 900000);
+        expect(body.expiresAt).toBeLessThanOrEqual(after + 900000);
         return body;
       },
     );
 
-    await $test.step("Wait long enough for OTPs GSI to update", () =>
-      sleep(1_000),
+    await $test.step("Wait for OTPs GSI to update", () =>
+      dbItemExists(
+        queryOTPs(publicSubjectId),
+        (item) =>
+          v.safeParse(v.object({ id: v.literal(firstOtpId) }), item).success,
+      ),
     );
 
-    await $test.step(
+    const { id: secondOtpId, otp: secondOtp } = await $test.step(
       "Generate OTP: reuses the same OTP and expiresAt",
       async () => {
-        const res = await makeRequest(publicSubjectId, defaultBody);
+        const res = await generateOTP(publicSubjectId, defaultBody);
         expect(res.status).toBe(200);
         const body = v.parse(generateOTPResponseSchema, await res.json());
         expect(body.otp).toBe(firstOtp);
-        expect(body.expiresAt).toBe(firstExpiresAt);
-      },
-    );
-
-    await $test.step("Wait long enough for OTPs GSI to update", () =>
-      sleep(1_000),
-    );
-
-    const { otp: secondOtp, expiresAt: secondExpiresAt } = await $test.step(
-      "Generate OTP reissueUnusedUnexpiredOTP=false, maxAllowedBeforeLockout.count=3: issues a new OTP expiring in ~900s, creates lockout",
-      async () => {
-        const before = Math.floor(Date.now() / 1000);
-        const res = await makeRequest(publicSubjectId, {
-          ...defaultBody,
-          reissueUnusedUnexpiredOTP: false,
-          lockoutDuration: 5,
-          maxAllowedBeforeLockout: { count: 3 },
-        });
-        const after = Math.floor(Date.now() / 1000);
-        expect(res.status).toBe(200);
-        const body = v.parse(generateOTPResponseSchema, await res.json());
-        expect(body.otp).toMatch(/^\d{6}$/);
-        expect(body.otp).not.toBe(firstOtp);
-        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 900);
-        expect(body.expiresAt).toBeLessThanOrEqual(after + 900);
-        expect(body.expiresAt).not.toBe(firstExpiresAt);
-        expect(body.lockout?.source).toBe(Source["account-delete"]);
-        expect(body.lockout?.type).toBe("TooManyOTPsRequested");
-        expect(body.lockout?.lockedOutUntil).toBeGreaterThanOrEqual(before + 5);
-        expect(body.lockout?.lockedOutUntil).toBeLessThanOrEqual(after + 5);
+        expect(body.expiresAt).toBe(firstOtpExpiresAt);
         return body;
       },
     );
 
-    await $test.step(
-      "Wait long enough for OTPs GSI and lockouts GSI to update",
-      () => sleep(1_000),
+    await $test.step("Wait for OTPs GSI to update", () =>
+      dbItemExists(
+        queryOTPs(publicSubjectId),
+        (item) =>
+          v.safeParse(v.object({ id: v.literal(secondOtpId) }), item).success,
+      ),
+    );
+
+    const {
+      otp: thirdOtp,
+      id: thirdOtpId,
+      lockout: thirdOtpLockout,
+    } = await $test.step(
+      "Generate OTP reissueUnusedUnexpiredOTP=false, maxAllowedBeforeLockout.count=3: issues a new OTP expiring in ~900s, creates lockout",
+      async () => {
+        const before = Date.now();
+        const res = await generateOTP(publicSubjectId, {
+          ...defaultBody,
+          reissueUnusedUnexpiredOTP: false,
+          lockoutDuration: 5000,
+          maxAllowedBeforeLockout: { count: 3 },
+        });
+        const after = Date.now();
+        expect(res.status).toBe(200);
+        const body = v.parse(generateOTPResponseSchema, await res.json());
+        expect(body.otp).toMatch(/^\d{6}$/);
+        expect(body.otp).not.toBe(secondOtp);
+        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 900000);
+        expect(body.expiresAt).toBeLessThanOrEqual(after + 900000);
+        expect(body.lockout?.source).toBe(Source["account-delete"]);
+        expect(body.lockout?.type).toBe("TooManyOTPsRequested");
+        expect(body.lockout?.lockedOutUntil).toBeGreaterThanOrEqual(
+          before + 5000,
+        );
+        expect(body.lockout?.lockedOutUntil).toBeLessThanOrEqual(after + 5000);
+        return body;
+      },
+    );
+
+    await $test.step("Wait for OTPs GSI and lockouts GSI to update", () =>
+      Promise.all([
+        dbItemExists(
+          queryOTPs(publicSubjectId),
+          (item) =>
+            v.safeParse(v.object({ id: v.literal(thirdOtpId) }), item).success,
+        ),
+        dbItemExists(queryLockouts(publicSubjectId), (item) => {
+          assert.ok(thirdOtpLockout);
+          return v.safeParse(
+            v.object({ id: v.literal(thirdOtpLockout.id) }),
+            item,
+          ).success;
+        }),
+      ]),
     );
 
     await $test.step("Generate OTP: locked out", async () => {
-      const res = await makeRequest(publicSubjectId, defaultBody);
+      const res = await generateOTP(publicSubjectId, defaultBody);
       expect(res.status).toBe(403);
       const body = v.parse(errorResponseSchema, await res.json());
       expect(body.code).toBe(1002);
     });
 
-    await $test.step("Wait for lockout to expire", () => sleep(4_000));
+    await $test.step("Wait for lockout to expire", () => sleep(6_000));
 
-    const { otp: thirdOtp, expiresAt: thirdExpiresAt } = await $test.step(
+    const { otp: fourthOtp, id: fourthOtpId } = await $test.step(
       "Generate OTP, expiresIn=4s: issues a new OTP expiring in ~4s",
       async () => {
-        const before = Math.floor(Date.now() / 1000);
-        const res = await makeRequest(publicSubjectId, {
+        const before = Date.now();
+        const res = await generateOTP(publicSubjectId, {
           ...defaultBody,
-          expiresIn: 4,
+          expiresIn: 4000,
         });
-        const after = Math.floor(Date.now() / 1000);
+        const after = Date.now();
         expect(res.status).toBe(200);
         const body = v.parse(generateOTPResponseSchema, await res.json());
         expect(body.otp).toMatch(/^\d{6}$/);
-        expect(body.otp).not.toBe(secondOtp);
-        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 4);
-        expect(body.expiresAt).toBeLessThanOrEqual(after + 4);
-        expect(body.expiresAt).not.toBe(secondExpiresAt);
+        expect(body.otp).not.toBe(thirdOtp);
+        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 4000);
+        expect(body.expiresAt).toBeLessThanOrEqual(after + 4000);
         return body;
       },
     );
 
     await $test.step(
       "Wait for longer than next window, for OTP to expire and for OTPs GSI to update",
-      () => sleep(5_000),
+      () =>
+        Promise.all([
+          sleep(5_000),
+          dbItemExists(
+            queryOTPs(publicSubjectId),
+            (item) =>
+              v.safeParse(v.object({ id: v.literal(fourthOtpId) }), item)
+                .success,
+          ),
+        ]),
     );
 
-    const { otp: fourthOtp, expiresAt: fourthExpiresAt } = await $test.step(
-      "Generate OTP, maxAllowedBeforeLockout.count=2, maxAllowedBeforeLockout.window=4: issues a new OTP expiring in ~900s (does not reissue expired OTP), does not consider OTPs outside of window and so does not create lockout",
+    const {
+      otp: fifthOtp,
+      expiresAt: fifthOtpExpiresAt,
+      id: fifthOtpId,
+    } = await $test.step(
+      "Generate OTP, maxAllowedBeforeLockout.count=2, maxAllowedBeforeLockout.window=4000: issues a new OTP expiring in ~900s (does not reissue expired OTP), does not consider OTPs outside of window and so does not create lockout",
       async () => {
-        const before = Math.floor(Date.now() / 1000);
-        const res = await makeRequest(publicSubjectId, {
+        const before = Date.now();
+        const res = await generateOTP(publicSubjectId, {
           ...defaultBody,
-          maxAllowedBeforeLockout: { count: 2, window: 4 },
+          maxAllowedBeforeLockout: { count: 2, window: 4000 },
         });
-        const after = Math.floor(Date.now() / 1000);
+        const after = Date.now();
         expect(res.status).toBe(200);
         const body = v.parse(generateOTPResponseSchema, await res.json());
         expect(body.otp).toMatch(/^\d{6}$/);
-        expect(body.otp).not.toBe(thirdOtp);
-        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 900);
-        expect(body.expiresAt).toBeLessThanOrEqual(after + 900);
-        expect(body.expiresAt).not.toBe(thirdExpiresAt);
+        expect(body.otp).not.toBe(fourthOtp);
+        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 900000);
+        expect(body.expiresAt).toBeLessThanOrEqual(after + 900000);
         return body;
       },
     );
 
-    await $test.step("Wait long enough for OTPs GSI to update", () =>
-      sleep(1_000),
+    await $test.step("Wait for OTPs GSI to update", () =>
+      dbItemExists(
+        queryOTPs(publicSubjectId),
+        (item) =>
+          v.safeParse(v.object({ id: v.literal(fifthOtpId) }), item).success,
+      ),
     );
 
-    await $test.step(
+    const {
+      otp: sixthOtp,
+      expiresAt: sixthOtpExpiresAt,
+      id: sixthOtpId,
+    } = await $test.step(
       "Generate OTP: reuses the same OTP and expiresAt",
       async () => {
-        const res = await makeRequest(publicSubjectId, defaultBody);
+        const res = await generateOTP(publicSubjectId, defaultBody);
         expect(res.status).toBe(200);
         const body = v.parse(generateOTPResponseSchema, await res.json());
-        expect(body.otp).toBe(fourthOtp);
-        expect(body.expiresAt).toBe(fourthExpiresAt);
+        expect(body.otp).toBe(fifthOtp);
+        expect(body.expiresAt).toBe(fifthOtpExpiresAt);
+        return body;
       },
     );
 
-    await $test.step("Wait long enough for OTPs GSI to update", () =>
-      sleep(1_000),
+    await $test.step("Wait for OTPs GSI to update", () =>
+      dbItemExists(
+        queryOTPs(publicSubjectId),
+        (item) =>
+          v.safeParse(v.object({ id: v.literal(sixthOtpId) }), item).success,
+      ),
     );
 
-    await $test.step(
+    const {
+      id: seventhOtpId,
+      otp: seventhOtp,
+      lockout: seventhOtpLockout,
+    } = await $test.step(
       "Generate OTP, maxAllowedBeforeLockout.count=1: reuses the same OTP and expiresAt, creates lockout",
       async () => {
-        const before = Math.floor(Date.now() / 1000);
-        const res = await makeRequest(publicSubjectId, {
+        const before = Date.now();
+        const res = await generateOTP(publicSubjectId, {
           ...defaultBody,
           maxAllowedBeforeLockout: { count: 1 },
         });
-        const after = Math.floor(Date.now() / 1000);
+        const after = Date.now();
         expect(res.status).toBe(200);
         const body = v.parse(generateOTPResponseSchema, await res.json());
-        expect(body.otp).toBe(fourthOtp);
-        expect(body.expiresAt).toBe(fourthExpiresAt);
+        expect(body.otp).toBe(sixthOtp);
+        expect(body.expiresAt).toBe(sixthOtpExpiresAt);
         expect(body.lockout?.source).toBe(Source["account-delete"]);
         expect(body.lockout?.type).toBe("TooManyOTPsRequested");
         expect(body.lockout?.lockedOutUntil).toBeGreaterThanOrEqual(
-          before + 900,
+          before + 900000,
         );
-        expect(body.lockout?.lockedOutUntil).toBeLessThanOrEqual(after + 900);
+        expect(body.lockout?.lockedOutUntil).toBeLessThanOrEqual(
+          after + 900000,
+        );
+        return body;
       },
     );
 
-    await $test.step(
-      "Wait long enough for OTPs GSI and lockouts GSI to update",
-      () => sleep(1_000),
+    await $test.step("Wait for OTPs GSI and lockouts GSI to update", () =>
+      Promise.all([
+        dbItemExists(
+          queryOTPs(publicSubjectId),
+          (item) =>
+            v.safeParse(v.object({ id: v.literal(seventhOtpId) }), item)
+              .success,
+        ),
+        dbItemExists(queryLockouts(publicSubjectId), (item) => {
+          assert.ok(seventhOtpLockout);
+          return v.safeParse(
+            v.object({ id: v.literal(seventhOtpLockout.id) }),
+            item,
+          ).success;
+        }),
+      ]),
     );
 
     await $test.step("Generate OTP: locked out", async () => {
-      const res = await makeRequest(publicSubjectId, defaultBody);
+      const res = await generateOTP(publicSubjectId, defaultBody);
       expect(res.status).toBe(403);
       const body = v.parse(errorResponseSchema, await res.json());
       expect(body.code).toBe(1002);
     });
 
-    await $test.step(
+    const { id: eighthOtpId } = await $test.step(
       "Generate OTP for different publicSubjectId: issues a new OTP expiring in ~900s",
       async () => {
-        const before = Math.floor(Date.now() / 1000);
-        const res = await makeRequest(otherPublicSubjectId, defaultBody);
-        const after = Math.floor(Date.now() / 1000);
+        const before = Date.now();
+        const res = await generateOTP(otherPublicSubjectId, defaultBody);
+        const after = Date.now();
         expect(res.status).toBe(200);
         const body = v.parse(generateOTPResponseSchema, await res.json());
         expect(body.otp).toMatch(/^\d{6}$/);
-        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 900);
-        expect(body.expiresAt).toBeLessThanOrEqual(after + 900);
+        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 900000);
+        expect(body.expiresAt).toBeLessThanOrEqual(after + 900000);
+        return body;
       },
+    );
+
+    await $test.step("Wait for OTPs GSI to update", () =>
+      dbItemExists(
+        queryOTPs(otherPublicSubjectId),
+        (item) =>
+          v.safeParse(v.object({ id: v.literal(eighthOtpId) }), item).success,
+      ),
     );
 
     await $test.step(
       "Generate OTP for different source: issues a new OTP expiring in ~900s (does not consider lockouts for other sources)",
       async () => {
-        const before = Math.floor(Date.now() / 1000);
-        const res = await makeRequest(publicSubjectId, {
+        const before = Date.now();
+        const res = await generateOTP(publicSubjectId, {
           source: Source["passkey-create"],
         });
-        const after = Math.floor(Date.now() / 1000);
+        const after = Date.now();
         expect(res.status).toBe(200);
         const body = v.parse(generateOTPResponseSchema, await res.json());
         expect(body.otp).toMatch(/^\d{6}$/);
-        expect(body.otp).not.toBe(fourthOtp);
-        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 900);
-        expect(body.expiresAt).toBeLessThanOrEqual(after + 900);
-        expect(body.expiresAt).not.toBe(fourthExpiresAt);
+        expect(body.otp).not.toBe(seventhOtp);
+        expect(body.expiresAt).toBeGreaterThanOrEqual(before + 900000);
+        expect(body.expiresAt).toBeLessThanOrEqual(after + 900000);
       },
     );
   },

@@ -2,15 +2,15 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { Scope } from "../../../../../commons/utils/commonTypes.js";
 
-const mockVerifyOtpChallenge = vi.fn();
+const mockCheckOTP = vi.fn();
 
 // @ts-expect-error
 vi.mock(
-  import("../../../../../commons/utils/apiClients/accountManagementApiClient.js"),
+  import("../../../../../commons/utils/apiClients/internalApiClient.js"),
   () => ({
-    AccountManagementApiClient: vi.fn().mockImplementation(function () {
+    InternalApiClient: vi.fn().mockImplementation(function () {
       return {
-        verifyOtpChallenge: mockVerifyOtpChallenge,
+        checkOTP: mockCheckOTP,
       };
     }),
   }),
@@ -30,7 +30,7 @@ describe("verifyEmailAddress handlers", () => {
       session: {
         // @ts-expect-error
         claims: {
-          account_management_api_access_token: "test-token",
+          internal_api_access_token: "test-token",
           email: "test@example.com",
           public_sub: "test-public_sub-123",
           redirect_uri: "https://example.com/callback",
@@ -95,17 +95,21 @@ describe("verifyEmailAddress handlers", () => {
     it("should verify OTP challenge, send emailVerified event and redirect when valid code provided", async () => {
       mockRequest.body = { code: "123456" };
       mockRequest.i18n = { t: vi.fn().mockReturnValue("Mock error") } as any;
-      mockVerifyOtpChallenge.mockResolvedValue({ success: true });
+      mockCheckOTP.mockResolvedValue({
+        success: true,
+        result: { valid: true },
+      });
 
       const result = await verifyEmailAddressPostHandler(
         mockRequest as FastifyRequest,
         mockReply as FastifyReply,
       );
 
-      expect(mockVerifyOtpChallenge).toHaveBeenCalledWith(
-        "test-public_sub-123",
-        "123456",
-      );
+      expect(mockCheckOTP).toHaveBeenCalledWith({
+        publicSubjectId: "test-public_sub-123",
+        otp: "123456",
+        source: "account-delete",
+      });
       expect(
         mockReply.journeyStates?.[Scope.accountDelete]?.send,
       ).toHaveBeenCalledWith({
@@ -366,14 +370,14 @@ describe("verifyEmailAddress handlers", () => {
       ).rejects.toThrow();
     });
 
-    it("should render error when verifyOtpChallenge fails with InvalidOTPCode", async () => {
+    it("should render error when checkOTP returns valid: false", async () => {
       mockRequest.body = { code: "123456" };
       mockRequest.i18n = {
         t: vi.fn().mockReturnValue("Incorrect verification code"),
       } as any;
-      mockVerifyOtpChallenge.mockResolvedValue({
-        success: false,
-        error: "InvalidOTPCode",
+      mockCheckOTP.mockResolvedValue({
+        success: true,
+        result: { valid: false },
       });
 
       const result = await verifyEmailAddressPostHandler(
@@ -381,10 +385,11 @@ describe("verifyEmailAddress handlers", () => {
         mockReply as FastifyReply,
       );
 
-      expect(mockVerifyOtpChallenge).toHaveBeenCalledWith(
-        "test-public_sub-123",
-        "123456",
-      );
+      expect(mockCheckOTP).toHaveBeenCalledWith({
+        publicSubjectId: "test-public_sub-123",
+        otp: "123456",
+        source: "account-delete",
+      });
       expect(mockReply.render).toHaveBeenCalledWith(
         "journeys/account-delete/templates/verifyEmailAddress.njk",
         expect.objectContaining({
@@ -408,12 +413,12 @@ describe("verifyEmailAddress handlers", () => {
       expect(result).toBe(mockReply);
     });
 
-    it("should send lockedOutSecurityCodeEnteredTooManyTimes event and redirect when TooManyEmailCodesEntered", async () => {
+    it("should send lockedOutSecurityCodeEnteredTooManyTimes event and redirect when TooManyIncorrectOTPsEntered", async () => {
       mockRequest.body = { code: "123456" };
       mockRequest.i18n = { t: vi.fn().mockReturnValue("Mock error") } as any;
-      mockVerifyOtpChallenge.mockResolvedValue({
+      mockCheckOTP.mockResolvedValue({
         success: false,
-        error: "TooManyEmailCodesEntered",
+        error: "TooManyIncorrectOTPsEntered",
       });
 
       const result = await verifyEmailAddressPostHandler(

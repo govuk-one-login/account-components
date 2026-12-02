@@ -77,7 +77,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
           return lockoutErrorResponse;
         }
 
-        const now = Math.floor(Date.now() / 1000);
+        const now = Date.now();
 
         const existingOtp = await getLatestOtp({
           publicSubjectId: pathParams.output.publicSubjectId,
@@ -96,7 +96,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
           createdAt: now,
           source: body.output.source,
           successful: successfulOtpCheck,
-          keepUntil: now + oneYearInSeconds,
+          keepUntil: now / 1000 + oneYearInSeconds,
         });
 
         await dynamodbClient.put({
@@ -118,6 +118,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
           return {
             statusCode: 200,
             body: JSON.stringify({
+              id: otpCheckItem.id,
               valid: true,
             }),
           };
@@ -141,6 +142,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
         return {
           statusCode: 200,
           body: JSON.stringify({
+            id: otpCheckItem.id,
             valid: false,
             lockout,
           }),

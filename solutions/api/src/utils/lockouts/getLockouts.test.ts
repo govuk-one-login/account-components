@@ -55,7 +55,7 @@ describe("getLockouts", () => {
         FilterExpression: "lockedOutUntil > :now AND #source = :source",
         ExpressionAttributeValues: expect.objectContaining({
           ":publicSubjectId": publicSubjectId,
-          ":now": FAKE_NOW_S,
+          ":now": FAKE_NOW_MS,
           ":source": Source["account-delete"],
         }),
         ExpressionAttributeNames: {

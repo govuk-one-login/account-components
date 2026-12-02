@@ -90,7 +90,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
           return lockoutErrorResponse;
         }
 
-        const now = Math.floor(Date.now() / 1000);
+        const now = Date.now();
 
         const accountDataApiClient = new AccountDataApiClient(
           headers.output["x-adapi-accesstoken"],
@@ -113,7 +113,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
           createdAt: now,
           source: body.output.source,
           successful: verifyPasswordResponse.result.verified,
-          keepUntil: now + oneYearInSeconds,
+          keepUntil: now / 1000 + oneYearInSeconds,
         });
 
         await dynamodbClient.put({
@@ -126,6 +126,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
           return {
             statusCode: 200,
             body: JSON.stringify({
+              id: passwordCheckItem.id,
               valid: true,
             }),
           };
@@ -149,6 +150,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
         return {
           statusCode: 200,
           body: JSON.stringify({
+            id: passwordCheckItem.id,
             valid: false,
             lockout,
           }),

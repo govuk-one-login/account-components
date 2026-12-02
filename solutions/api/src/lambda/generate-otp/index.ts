@@ -53,7 +53,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
               reissueUnusedUnexpiredOTP: v.optional(v.boolean(), true),
               expiresIn: v.optional(
                 v.pipe(v.number(), v.integer(), v.gtValue(0)),
-                900,
+                900000,
               ),
             }),
           ),
@@ -78,7 +78,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
           return lockoutErrorResponse;
         }
 
-        const now = Math.floor(Date.now() / 1000);
+        const now = Date.now();
 
         const existingOtp = await getLatestOtp({
           publicSubjectId: pathParams.output.publicSubjectId,
@@ -89,7 +89,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
           !!existingOtp &&
           body.output.reissueUnusedUnexpiredOTP &&
           !existingOtp.used &&
-          existingOtp.expiresAt >= now + 120 &&
+          existingOtp.expiresAt >= now + 120000 &&
           now + body.output.expiresIn >= existingOtp.expiresAt;
 
         const otpItem = v.parse(otpsDatabaseItem, {
@@ -98,7 +98,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
           createdAt: now,
           source: body.output.source,
           used: false,
-          keepUntil: now + oneYearInSeconds,
+          keepUntil: now / 1000 + oneYearInSeconds,
           expiresAt: reuseOtp
             ? existingOtp.expiresAt
             : now + body.output.expiresIn,
@@ -131,6 +131,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
         return {
           statusCode: 200,
           body: JSON.stringify({
+            id: otpItem.id,
             otp: otpItem.otp,
             expiresAt: otpItem.expiresAt,
             lockout,

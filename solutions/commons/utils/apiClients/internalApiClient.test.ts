@@ -161,7 +161,7 @@ describe("internalApiClient", () => {
     it("should pass a schema that transforms expiresAt to a Date", async () => {
       const { JsonApiClient } = await import("./jsonApiClient.js");
       const client = new InternalApiClient(undefined, mockEvent);
-      const unixSeconds = 1704067200;
+      const unixMs = 1704067200000;
 
       mockThisFetch.mockResolvedValueOnce(new Response());
 
@@ -173,18 +173,23 @@ describe("internalApiClient", () => {
       assert.ok(schema);
 
       const v = await import("valibot");
-      const result = v.parse(schema, { otp: "123456", expiresAt: unixSeconds });
+      const result = v.parse(schema, {
+        id: "otp-id",
+        otp: "123456",
+        expiresAt: unixMs,
+      });
 
       expect(result).toStrictEqual({
+        id: "otp-id",
         otp: "123456",
-        expiresAt: new Date(unixSeconds * 1000),
+        expiresAt: new Date(unixMs),
       });
     });
 
     it("should pass a schema that accepts an optional lockout with transformed timestamps", async () => {
       const { JsonApiClient } = await import("./jsonApiClient.js");
       const client = new InternalApiClient(undefined, mockEvent);
-      const unixSeconds = 1704067200;
+      const unixMs = 1704067200000;
 
       mockThisFetch.mockResolvedValueOnce(new Response());
 
@@ -200,25 +205,36 @@ describe("internalApiClient", () => {
         id: "lockout-id",
         source: "account-delete",
         type: "TooManyOTPsRequested",
-        lockedOutAt: unixSeconds,
-        lockedOutUntil: unixSeconds,
+        lockedOutAt: unixMs,
+        lockedOutUntil: unixMs,
       };
 
       expect(
-        v.parse(schema, { otp: "123456", expiresAt: unixSeconds }),
+        v.parse(schema, {
+          id: "otp-id",
+          otp: "123456",
+          expiresAt: unixMs,
+        }),
       ).toStrictEqual({
+        id: "otp-id",
         otp: "123456",
-        expiresAt: new Date(unixSeconds * 1000),
+        expiresAt: new Date(unixMs),
       });
       expect(
-        v.parse(schema, { otp: "123456", expiresAt: unixSeconds, lockout }),
+        v.parse(schema, {
+          id: "otp-id",
+          otp: "123456",
+          expiresAt: unixMs,
+          lockout,
+        }),
       ).toStrictEqual({
+        id: "otp-id",
         otp: "123456",
-        expiresAt: new Date(unixSeconds * 1000),
+        expiresAt: new Date(unixMs),
         lockout: {
           ...lockout,
-          lockedOutAt: new Date(unixSeconds * 1000),
-          lockedOutUntil: new Date(unixSeconds * 1000),
+          lockedOutAt: new Date(unixMs),
+          lockedOutUntil: new Date(unixMs),
         },
       });
     });
@@ -287,15 +303,15 @@ describe("internalApiClient", () => {
       assert.ok(schema);
 
       const v = await import("valibot");
-      const result = v.parse(schema, { valid: true });
+      const result = v.parse(schema, { id: "check-id", valid: true });
 
-      expect(result).toStrictEqual({ valid: true });
+      expect(result).toStrictEqual({ id: "check-id", valid: true });
     });
 
     it("should pass a schema that accepts valid=false with optional lockout", async () => {
       const { JsonApiClient } = await import("./jsonApiClient.js");
       const client = new InternalApiClient(undefined, mockEvent);
-      const unixSeconds = 1704067200;
+      const unixMs = 1704067200000;
 
       mockThisFetch.mockResolvedValueOnce(new Response());
 
@@ -312,18 +328,24 @@ describe("internalApiClient", () => {
         publicSubjectId,
         source: "account-delete",
         type: "TooManyIncorrectOTPsEntered",
-        lockedOutAt: unixSeconds,
-        lockedOutUntil: unixSeconds,
-        keepUntil: unixSeconds,
+        lockedOutAt: unixMs,
+        lockedOutUntil: unixMs,
+        keepUntil: unixMs,
       };
 
-      expect(v.parse(schema, { valid: false })).toStrictEqual({ valid: false });
-      expect(v.parse(schema, { valid: false, lockout })).toStrictEqual({
+      expect(v.parse(schema, { id: "check-id", valid: false })).toStrictEqual({
+        id: "check-id",
+        valid: false,
+      });
+      expect(
+        v.parse(schema, { id: "check-id", valid: false, lockout }),
+      ).toStrictEqual({
+        id: "check-id",
         valid: false,
         lockout: {
           ...lockout,
-          lockedOutAt: new Date(unixSeconds * 1000),
-          lockedOutUntil: new Date(unixSeconds * 1000),
+          lockedOutAt: new Date(unixMs),
+          lockedOutUntil: new Date(unixMs),
         },
       });
     });
@@ -407,15 +429,15 @@ describe("internalApiClient", () => {
       assert.ok(schema);
 
       const v = await import("valibot");
-      const result = v.parse(schema, { valid: true });
+      const result = v.parse(schema, { id: "check-id", valid: true });
 
-      expect(result).toStrictEqual({ valid: true });
+      expect(result).toStrictEqual({ id: "check-id", valid: true });
     });
 
     it("should pass a schema that accepts valid=false with optional lockout", async () => {
       const { JsonApiClient } = await import("./jsonApiClient.js");
       const client = new InternalApiClient(undefined, mockEvent);
-      const unixSeconds = 1704067200;
+      const unixMs = 1704067200000;
 
       mockThisFetch.mockResolvedValueOnce(new Response());
 
@@ -437,18 +459,24 @@ describe("internalApiClient", () => {
         publicSubjectId,
         source: "account-delete",
         type: "TooManyIncorrectPasswordsEntered",
-        lockedOutAt: unixSeconds,
-        lockedOutUntil: unixSeconds,
-        keepUntil: unixSeconds,
+        lockedOutAt: unixMs,
+        lockedOutUntil: unixMs,
+        keepUntil: unixMs,
       };
 
-      expect(v.parse(schema, { valid: false })).toStrictEqual({ valid: false });
-      expect(v.parse(schema, { valid: false, lockout })).toStrictEqual({
+      expect(v.parse(schema, { id: "check-id", valid: false })).toStrictEqual({
+        id: "check-id",
+        valid: false,
+      });
+      expect(
+        v.parse(schema, { id: "check-id", valid: false, lockout }),
+      ).toStrictEqual({
+        id: "check-id",
         valid: false,
         lockout: {
           ...lockout,
-          lockedOutAt: new Date(unixSeconds * 1000),
-          lockedOutUntil: new Date(unixSeconds * 1000),
+          lockedOutAt: new Date(unixMs),
+          lockedOutUntil: new Date(unixMs),
         },
       });
     });
@@ -468,7 +496,7 @@ describe("internalApiClient", () => {
       expect(mockThisFetch).toHaveBeenCalledWith(
         `https://internal.example.com/lockouts/${publicSubjectId}?source=account-delete`,
         {
-          headers: { "Content-Type": "application/json" },
+          headers: {},
         },
       );
     });
@@ -487,7 +515,7 @@ describe("internalApiClient", () => {
       expect(mockThisFetch).toHaveBeenCalledWith(
         `https://internal.example.com/lockouts/${publicSubjectId}?source=account-delete&type=TooManyOTPsRequested`,
         {
-          headers: { "Content-Type": "application/json" },
+          headers: {},
         },
       );
     });
@@ -514,7 +542,7 @@ describe("internalApiClient", () => {
     it("should pass a schema that transforms lockedOutAt and lockedOutUntil to Dates", async () => {
       const { JsonApiClient } = await import("./jsonApiClient.js");
       const client = new InternalApiClient(undefined, mockEvent);
-      const unixSeconds = 1704067200;
+      const unixMs = 1704067200000;
 
       mockThisFetch.mockResolvedValueOnce(new Response());
 
@@ -535,9 +563,9 @@ describe("internalApiClient", () => {
           publicSubjectId,
           source: "account-delete",
           type: "TooManyOTPsRequested",
-          lockedOutAt: unixSeconds,
-          lockedOutUntil: unixSeconds,
-          keepUntil: unixSeconds,
+          lockedOutAt: unixMs,
+          lockedOutUntil: unixMs,
+          keepUntil: unixMs,
         },
       ]);
 
@@ -547,9 +575,9 @@ describe("internalApiClient", () => {
           publicSubjectId,
           source: "account-delete",
           type: "TooManyOTPsRequested",
-          lockedOutAt: new Date(unixSeconds * 1000),
-          lockedOutUntil: new Date(unixSeconds * 1000),
-          keepUntil: unixSeconds,
+          lockedOutAt: new Date(unixMs),
+          lockedOutUntil: new Date(unixMs),
+          keepUntil: unixMs,
         },
       ]);
     });

@@ -2,31 +2,19 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { Scope } from "../../../../../commons/utils/commonTypes.js";
 
-const mockAuthenticate = vi.fn();
-const mockCompleteJourney = vi.fn();
-const mockCompleteAllJourneyActionsUnsuccessfully = vi.fn();
+const mockCheckPassword = vi.fn();
 
 // @ts-expect-error
 vi.mock(
-  import("../../../../../commons/utils/apiClients//accountManagementApiClient.js"),
+  import("../../../../../commons/utils/apiClients/internalApiClient.js"),
   () => ({
-    AccountManagementApiClient: vi.fn().mockImplementation(function () {
+    InternalApiClient: vi.fn().mockImplementation(function () {
       return {
-        authenticate: mockAuthenticate,
+        checkPassword: mockCheckPassword,
       };
     }),
   }),
 );
-
-vi.mock(import("../../utils/completeJourney.js"), () => ({
-  completeJourney: mockCompleteJourney,
-}));
-
-vi.mock(import("../../utils/journeyActions.js"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  completeAllJourneyActionsUnsuccessfully:
-    mockCompleteAllJourneyActionsUnsuccessfully,
-}));
 
 const { enterPasswordGetHandler, enterPasswordPostHandler } =
   await import("./enterPassword.js");
@@ -42,8 +30,10 @@ describe("enterPassword handlers", () => {
       session: {
         // @ts-expect-error
         claims: {
-          account_management_api_access_token: "test-token",
+          internal_api_access_token: "test-token",
+          account_data_api_access_token: "test-adapi-token",
           email: "test@example.com",
+          public_sub: "test-public-sub",
           redirect_uri: "https://example.com/callback",
           state: "test-state",
         },
@@ -87,20 +77,25 @@ describe("enterPassword handlers", () => {
   });
 
   describe("enterPasswordPostHandler", () => {
-    it("should authenticate user, send authenticated event and redirect when valid password provided", async () => {
+    it("should check password, send authenticated event and redirect when valid password provided", async () => {
       mockRequest.body = { password: "validPassword123" }; // pragma: allowlist secret
       mockRequest.i18n = { t: vi.fn().mockReturnValue("Mock error") } as any;
-      mockAuthenticate.mockResolvedValue({ success: true });
+      mockCheckPassword.mockResolvedValue({
+        success: true,
+        result: { valid: true },
+      });
 
       const result = await enterPasswordPostHandler(
         mockRequest as FastifyRequest,
         mockReply as FastifyReply,
       );
 
-      expect(mockAuthenticate).toHaveBeenCalledWith(
-        "test@example.com",
-        "validPassword123",
-      );
+      expect(mockCheckPassword).toHaveBeenCalledWith({
+        publicSubjectId: "test-public-sub",
+        password: "validPassword123", // pragma: allowlist secret
+        source: "account-delete",
+        adapiAccessToken: "test-adapi-token",
+      });
       expect(
         mockReply.journeyStates?.[Scope.accountDelete]?.send,
       ).toHaveBeenCalledWith({
@@ -181,7 +176,7 @@ describe("enterPassword handlers", () => {
       expect(result).toBe(mockReply);
     });
 
-    it("should render error when password is incorrect", async () => {
+    it("should render error when checkPassword returns valid: false", async () => {
       mockRequest.body = { password: "wrongPassword" }; // pragma: allowlist secret
       mockRequest.i18n = {
         t: vi.fn().mockImplementation((key: string) => {
@@ -191,9 +186,9 @@ describe("enterPassword handlers", () => {
           return "Mock error";
         }),
       } as any;
-      mockAuthenticate.mockResolvedValue({
-        success: false,
-        error: "InvalidLoginCredentials",
+      mockCheckPassword.mockResolvedValue({
+        success: true,
+        result: { valid: false },
       });
 
       const result = await enterPasswordPostHandler(
@@ -201,10 +196,12 @@ describe("enterPassword handlers", () => {
         mockReply as FastifyReply,
       );
 
-      expect(mockAuthenticate).toHaveBeenCalledWith(
-        "test@example.com",
-        "wrongPassword",
-      );
+      expect(mockCheckPassword).toHaveBeenCalledWith({
+        publicSubjectId: "test-public-sub",
+        password: "wrongPassword", // pragma: allowlist secret
+        source: "account-delete",
+        adapiAccessToken: "test-adapi-token",
+      });
       expect(mockReply.render).toHaveBeenCalledWith(
         "journeys/account-delete/templates/enterPassword.njk",
         expect.objectContaining({
@@ -260,12 +257,12 @@ describe("enterPassword handlers", () => {
       ).rejects.toThrow();
     });
 
-    it("should send lockedOutPasswordEnteredTooManyTimes event and redirect when ExceededIncorrectPasswordSubmissionLimit", async () => {
+    it("should send lockedOutPasswordEnteredTooManyTimes event and redirect when TooManyIncorrectPasswordsEntered", async () => {
       mockRequest.body = { password: "invalidPassword123" }; // pragma: allowlist secret
       mockRequest.i18n = { t: vi.fn().mockReturnValue("Mock error") } as any;
-      mockAuthenticate.mockResolvedValue({
+      mockCheckPassword.mockResolvedValue({
         success: false,
-        error: "ExceededIncorrectPasswordSubmissionLimit",
+        error: "TooManyIncorrectPasswordsEntered",
       });
 
       const result = await enterPasswordPostHandler(
@@ -284,12 +281,12 @@ describe("enterPassword handlers", () => {
       expect(result).toBe(mockReply);
     });
 
-    it("should throw error when AccountInterventionsUnexpectedError", async () => {
+    it("should throw error when checkPassword returns an unhandled error", async () => {
       mockRequest.body = { password: "validPassword123" }; // pragma: allowlist secret
       mockRequest.i18n = { t: vi.fn().mockReturnValue("Mock error") } as any;
-      mockAuthenticate.mockResolvedValue({
+      mockCheckPassword.mockResolvedValue({
         success: false,
-        error: "AccountInterventionsUnexpectedError",
+        error: "UnexpectedError",
       });
 
       await expect(
@@ -297,85 +294,7 @@ describe("enterPassword handlers", () => {
           mockRequest as FastifyRequest,
           mockReply as FastifyReply,
         ),
-      ).rejects.toThrow("AccountInterventionsUnexpectedError");
-    });
-
-    it("should complete journey unsuccessfully when UserAccountSuspended", async () => {
-      mockRequest.body = { password: "validPassword123" }; // pragma: allowlist secret
-      mockRequest.i18n = { t: vi.fn().mockReturnValue("Mock error") } as any;
-      mockAuthenticate.mockResolvedValue({
-        success: false,
-        error: "UserAccountSuspended",
-      });
-      mockCompleteJourney.mockResolvedValue(mockReply);
-
-      const result = await enterPasswordPostHandler(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply,
-      );
-
-      expect(mockCompleteAllJourneyActionsUnsuccessfully).toHaveBeenCalledWith(
-        {
-          code: 1004,
-          description: "AccountHasInterventions",
-          destroySession: false,
-          extras: {
-            accountInterventionsStatus: {
-              state: {
-                blocked: false,
-                suspended: true,
-              },
-            },
-          },
-        },
-        mockRequest,
-        mockReply,
-      );
-      expect(mockCompleteJourney).toHaveBeenCalledWith(
-        mockRequest,
-        mockReply,
-        false,
-      );
-      expect(result).toBe(mockReply);
-    });
-
-    it("should complete journey unsuccessfully when UserAccountBlocked", async () => {
-      mockRequest.body = { password: "validPassword123" }; // pragma: allowlist secret
-      mockRequest.i18n = { t: vi.fn().mockReturnValue("Mock error") } as any;
-      mockAuthenticate.mockResolvedValue({
-        success: false,
-        error: "UserAccountBlocked",
-      });
-      mockCompleteJourney.mockResolvedValue(mockReply);
-
-      const result = await enterPasswordPostHandler(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply,
-      );
-
-      expect(mockCompleteAllJourneyActionsUnsuccessfully).toHaveBeenCalledWith(
-        {
-          code: 1004,
-          description: "AccountHasInterventions",
-          destroySession: false,
-          extras: {
-            accountInterventionsStatus: {
-              state: {
-                blocked: true,
-                suspended: false,
-              },
-            },
-          },
-        },
-        mockRequest,
-        mockReply,
-      );
-      expect(mockCompleteJourney).toHaveBeenCalledWith(
-        mockRequest,
-        mockReply,
-        false,
-      );
-      expect(result).toBe(mockReply);
+      ).rejects.toThrow("UnexpectedError");
     });
   });
 });

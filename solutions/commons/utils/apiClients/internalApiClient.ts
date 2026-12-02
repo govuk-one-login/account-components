@@ -7,19 +7,19 @@ import { LockoutType } from "../../../commons/utils/constants.js";
 import { getEnvironment } from "../../../commons/utils/getEnvironment/index.js";
 import { lockoutsDatabaseItem } from "../schemas.js";
 
-const unixEpochTimeInSecondsToDate = v.transform(
-  (value: number) => new Date(value * 1000),
+const unixEpochTimeInMillisecondsToDate = v.transform(
+  (value: number) => new Date(value),
 );
 
 const lockoutSchema = v.looseObject({
   id: lockoutsDatabaseItem.entries.id,
   lockedOutAt: v.pipe(
     lockoutsDatabaseItem.entries.lockedOutAt,
-    unixEpochTimeInSecondsToDate,
+    unixEpochTimeInMillisecondsToDate,
   ),
   lockedOutUntil: v.pipe(
     lockoutsDatabaseItem.entries.lockedOutUntil,
-    unixEpochTimeInSecondsToDate,
+    unixEpochTimeInMillisecondsToDate,
   ),
   type: lockoutsDatabaseItem.entries.type,
   source: lockoutsDatabaseItem.entries.source,
@@ -36,9 +36,7 @@ export class InternalApiClient extends JsonApiClient {
 
     this.baseUrl = process.env["INTERNAL_API_URL"];
 
-    this.commonHeaders = {
-      "Content-Type": "application/json",
-    };
+    this.commonHeaders = {};
 
     // The access token is not used by the real internal API, only by
     // the stub version where it contains information about which scenario
@@ -71,7 +69,9 @@ export class InternalApiClient extends JsonApiClient {
           `${this.baseUrl}/generate-otp/${publicSubjectId}`,
           {
             method: "POST",
-            headers: this.commonHeaders,
+            headers: Object.assign({}, this.commonHeaders, {
+              "Content-Type": "application/json",
+            }),
             body: JSON.stringify(body),
           },
         );
@@ -84,8 +84,9 @@ export class InternalApiClient extends JsonApiClient {
         return await InternalApiClient.processResponse(
           response,
           v.object({
+            id: v.string(),
             otp: v.string(),
-            expiresAt: v.pipe(v.number(), unixEpochTimeInSecondsToDate),
+            expiresAt: v.pipe(v.number(), unixEpochTimeInMillisecondsToDate),
             lockout: v.optional(
               v.looseObject({
                 ...lockoutSchema.entries,
@@ -123,7 +124,9 @@ export class InternalApiClient extends JsonApiClient {
           `${this.baseUrl}/check-otp/${publicSubjectId}`,
           {
             method: "POST",
-            headers: this.commonHeaders,
+            headers: Object.assign({}, this.commonHeaders, {
+              "Content-Type": "application/json",
+            }),
             body: JSON.stringify(body),
           },
         );
@@ -137,9 +140,11 @@ export class InternalApiClient extends JsonApiClient {
           response,
           v.variant("valid", [
             v.object({
+              id: v.string(),
               valid: v.literal(true),
             }),
             v.object({
+              id: v.string(),
               valid: v.literal(false),
               lockout: v.optional(
                 v.looseObject({
@@ -183,6 +188,7 @@ export class InternalApiClient extends JsonApiClient {
             method: "POST",
             headers: Object.assign({}, this.commonHeaders, {
               "x-adapi-accesstoken": adapiAccessToken,
+              "Content-Type": "application/json",
             }),
             body: JSON.stringify(body),
           },
@@ -197,9 +203,11 @@ export class InternalApiClient extends JsonApiClient {
           response,
           v.variant("valid", [
             v.object({
+              id: v.string(),
               valid: v.literal(true),
             }),
             v.object({
+              id: v.string(),
               valid: v.literal(false),
               lockout: v.optional(
                 v.looseObject({

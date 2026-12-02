@@ -4,7 +4,7 @@ import { metrics } from "../../metrics/index.js";
 
 import { MetricUnit } from "@aws-lambda-powertools/metrics";
 import { isFastifyError } from "../isFastifyError/index.js";
-import { isExpectedError } from "../../isExpectedError/index.js";
+import { ExpectedError } from "../../ExpectedError/index.js";
 
 type ErrorHandler = Parameters<FastifyInstance["setErrorHandler"]>[0];
 
@@ -29,7 +29,7 @@ export const onError = async (
     statusCode = 400;
   }
 
-  if (isExpectedError(error)) {
+  if (error instanceof ExpectedError) {
     logger = request.log.warn;
     statusCode = error.statusCode ?? 200;
   }

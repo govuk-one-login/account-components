@@ -64,19 +64,19 @@ const getLockoutContributingItems = <ItemSchema extends ItemSchemaBase>({
   itemShouldContributeToLockout,
   itemCountForLockout,
   window,
-  nowInSeconds,
+  now,
 }: {
   mode: Mode;
   validatedItems: v.InferOutput<ItemSchema>[];
   itemShouldContributeToLockout: ItemShouldContributeToLockout<ItemSchema>;
   itemCountForLockout: number;
   window: number;
-  nowInSeconds: number;
+  now: number;
 }) => {
   let lockoutContributingItems: v.InferOutput<ItemSchema>[] = [];
 
   const itemIsInWindow = (item: v.InferOutput<ItemSchema>) => {
-    return item.createdAt > nowInSeconds - window;
+    return item.createdAt > now - window;
   };
 
   if (mode === "MostRecent") {
@@ -119,8 +119,8 @@ export const maybeCreateLockout = async <ItemSchema extends ItemSchemaBase>({
   itemSchema,
   itemShouldContributeToLockout,
   itemCountForLockout = 6,
-  window = 10800,
-  duration = 900,
+  window = 10800000,
+  duration = 900000,
   mode = "MostRecent",
 }: {
   publicSubjectId: string;
@@ -135,7 +135,7 @@ export const maybeCreateLockout = async <ItemSchema extends ItemSchemaBase>({
   duration?: number | undefined;
   mode?: Mode;
 }) => {
-  const nowInSeconds = Math.floor(Date.now() / 1000);
+  const now = Date.now();
 
   const allItems = await queryAllItems({
     tableName,
@@ -153,7 +153,7 @@ export const maybeCreateLockout = async <ItemSchema extends ItemSchemaBase>({
     itemShouldContributeToLockout,
     itemCountForLockout,
     window,
-    nowInSeconds,
+    now,
   });
 
   if (lockoutContributingItems.length < itemCountForLockout) {
@@ -163,11 +163,11 @@ export const maybeCreateLockout = async <ItemSchema extends ItemSchemaBase>({
   const lockout = v.parse(lockoutsDatabaseItem, {
     id: randomUUID(),
     publicSubjectId,
-    lockedOutAt: nowInSeconds,
-    lockedOutUntil: nowInSeconds + duration,
+    lockedOutAt: now,
+    lockedOutUntil: now + duration,
     source,
     type,
-    keepUntil: nowInSeconds + oneYearInSeconds,
+    keepUntil: now / 1000 + oneYearInSeconds,
   });
 
   await dynamoDbClient.transactWrite({

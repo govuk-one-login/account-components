@@ -1,8 +1,13 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import assert from "node:assert";
-import { AccountManagementApiClient } from "../../../../../commons/utils/apiClients/accountManagementApiClient.js";
 import { paths } from "../../../utils/paths.js";
 import { Scope } from "../../../../../commons/utils/commonTypes.js";
+import { InternalApiClient } from "../../../../../commons/utils/apiClients/internalApiClient.js";
+import { LockoutType, Source } from "../../../../../commons/utils/constants.js";
+import {
+  NotificationType,
+  sendNotification,
+} from "../../../../../commons/utils/notifications/index.js";
 
 export async function sharedSendOtpHandler(
   request: FastifyRequest,
@@ -11,27 +16,18 @@ export async function sharedSendOtpHandler(
   assert.ok(request.session.claims);
   assert.ok(reply.journeyStates?.[Scope.accountDelete]);
 
-  const accountManagementApiClient = new AccountManagementApiClient(
-    request.session.claims.account_management_api_access_token,
+  const internalApiClient = new InternalApiClient(
+    request.session.claims.internal_api_access_token,
     request.awsLambda?.event,
   );
 
-  const result = await accountManagementApiClient.sendOtpChallenge(
-    request.session.claims.public_sub,
-  );
+  const response = await internalApiClient.generateOTP({
+    publicSubjectId: request.session.claims.public_sub,
+    source: Source["account-delete"],
+  });
 
-  if (!result.success) {
-    if (result.error === "TooManyEmailCodesEntered") {
-      reply.journeyStates[Scope.accountDelete].send({
-        type: "lockedOutSecurityCodeEnteredTooManyTimes",
-      });
-      reply.redirect(
-        paths.journeys["account-delete"]
-          .LOCKED_OUT_SECURITY_CODE_ENTERED_TOO_MANY_TIMES
-          .lockedOutSecurityCodeEnteredTooManyTimes.path,
-      );
-      return reply;
-    } else if (result.error === "BlockedForEmailVerificationCodes") {
+  if (!response.success) {
+    if (response.error === LockoutType.TooManyOTPsRequested) {
       reply.journeyStates[Scope.accountDelete].send({
         type: "lockedOutSecurityCodeRequestedTooManyTimes",
       });
@@ -43,8 +39,14 @@ export async function sharedSendOtpHandler(
       return reply;
     }
 
-    throw new Error(result.error);
+    throw new Error(response.error);
   }
+
+  await sendNotification({
+    notificationType: NotificationType.CONFIRM_YOUR_EMAIL,
+    emailAddress: request.session.claims.email,
+    otp: response.result.otp,
+  });
 
   reply.redirect(
     paths.journeys["account-delete"].EMAIL_NOT_VERIFIED.verifyEmailAddress.path,
