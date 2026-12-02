@@ -26,10 +26,6 @@ Parameters:
     Type: String
     Description: >
       The name of the stack that defines the VPC in which resources will be located, provided by the deployment pipeline
-  ApiStageName:
-    Description: The stage name of the API
-    Type: String
-    Default: v1
   LambdaArchitecture:
     Type: String
     Description: >
@@ -48,25 +44,16 @@ Parameters:
       - Canary10Percent10Minutes
       - Canary10Percent15Minutes
       - Canary10Percent30Minutes
-  AlertsStackName:
-    Type: String
-    Description: The name of the alerting stack that contains SNS topics for alarms
-    Default: "build-notifications"
-  LockoutsTablePublicSubjectIdIndexName:
-    Type: String
-    Default: "PublicSubjectId_Index"
-  OTPsTablePublicSubjectIdIndexName:
-    Type: String
-    Default: "PublicSubjectId_Index"
-  OTPChecksTablePublicSubjectIdIndexName:
-    Type: String
-    Default: "PublicSubjectId_Index"
-  PasswordChecksTablePublicSubjectIdIndexName:
-    Type: String
-    Default: "PublicSubjectId_Index"
 
 Mappings:
   EnvironmentConfiguration:
+    all:
+      AlertsStackName: build-notifications # The name of the alerting stack that contains SNS topics for alarms
+      ApiStageName: v1 # The stage name of the API
+      LockoutsTablePublicSubjectIdIndexName: PublicSubjectId_Index
+      OTPsTablePublicSubjectIdIndexName: PublicSubjectId_Index
+      OTPChecksTablePublicSubjectIdIndexName: PublicSubjectId_Index
+      PasswordChecksTablePublicSubjectIdIndexName: PublicSubjectId_Index
     dev:
       dynatraceSecretArn: arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables # pragma: allowlist secret
       authorizeEndpointUrl: https://manage.dev.account.gov.uk/authorize
@@ -935,7 +922,12 @@ Resources:
         - AttributeName: id
           KeyType: HASH
       GlobalSecondaryIndexes:
-        - IndexName: !Ref LockoutsTablePublicSubjectIdIndexName
+        - IndexName:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              LockoutsTablePublicSubjectIdIndexName,
+            ]
           KeySchema:
             - AttributeName: publicSubjectId
               KeyType: HASH
@@ -975,7 +967,12 @@ Resources:
         - AttributeName: id
           KeyType: HASH
       GlobalSecondaryIndexes:
-        - IndexName: !Ref OTPsTablePublicSubjectIdIndexName
+        - IndexName:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              OTPsTablePublicSubjectIdIndexName,
+            ]
           KeySchema:
             - AttributeName: publicSubjectId
               KeyType: HASH
@@ -1015,7 +1012,12 @@ Resources:
         - AttributeName: id
           KeyType: HASH
       GlobalSecondaryIndexes:
-        - IndexName: !Ref OTPChecksTablePublicSubjectIdIndexName
+        - IndexName:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              OTPChecksTablePublicSubjectIdIndexName,
+            ]
           KeySchema:
             - AttributeName: publicSubjectId
               KeyType: HASH
@@ -1055,7 +1057,12 @@ Resources:
         - AttributeName: id
           KeyType: HASH
       GlobalSecondaryIndexes:
-        - IndexName: !Ref PasswordChecksTablePublicSubjectIdIndexName
+        - IndexName:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              PasswordChecksTablePublicSubjectIdIndexName,
+            ]
           KeySchema:
             - AttributeName: publicSubjectId
               KeyType: HASH
@@ -1272,7 +1279,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   NotificationsServiceLambdaLogErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -1298,7 +1309,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   NotificationsServiceLambdaLogWarnByContextMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -1374,13 +1389,21 @@ Resources:
       EvaluationPeriods: 1
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   NotificationsQueueProcessingTooSlow:
     Type: AWS::CloudWatch::Alarm
     Properties:
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
       ComparisonOperator: GreaterThanThreshold
       Threshold: 600
       EvaluationPeriods: 1
@@ -1397,7 +1420,11 @@ Resources:
     Type: AWS::CloudWatch::Alarm
     Properties:
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
       ComparisonOperator: GreaterThanThreshold
       Threshold: 0
       EvaluationPeriods: 1
@@ -1532,7 +1559,11 @@ Resources:
     Condition: IsNotDevOrBuild
     Properties:
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
       ComparisonOperator: GreaterThanThreshold
       Threshold: 86400
       EvaluationPeriods: 1
@@ -1550,7 +1581,11 @@ Resources:
     Condition: IsNotDevOrBuild
     Properties:
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
       ComparisonOperator: GreaterThanThreshold
       Threshold: 0
       EvaluationPeriods: 1
@@ -1576,7 +1611,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-CriticalAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-CriticalAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiApiGatewayS3Role:
     Type: AWS::IAM::Role
@@ -1610,7 +1649,7 @@ Resources:
     Type: AWS::Serverless::Api
     Properties:
       Name: !Sub "${AWS::StackName}-api"
-      StageName: !Ref ApiStageName
+      StageName: !FindInMap [EnvironmentConfiguration, all, ApiStageName]
       AlwaysDeploy: true
       DisableExecuteApiEndpoint: false
       TracingEnabled: true
@@ -1689,7 +1728,9 @@ Resources:
                 aws:sourceVpce:
                   Fn::ImportValue: !Sub "${VpcStackName}-ExecuteApiGatewayEndpointId"
       Variables:
-        ApiBaseUrl: !Sub "https://${ApiApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${ApiStageName}"
+        ApiBaseUrl: !Sub
+          - "https://${ApiApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${ApiStage}"
+          - ApiStage: !FindInMap [EnvironmentConfiguration, all, ApiStageName]
         AuthorizeEndpointUrl:
           !FindInMap [
             EnvironmentConfiguration,
@@ -1856,13 +1897,17 @@ Resources:
     Properties:
       Name: !Sub "/tests/PrivateApiGatewayUrl"
       Type: String
-      Value: !Sub "https://${ApiApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${ApiStageName}"
+      Value: !Sub
+        - "https://${ApiApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${ApiStage}"
+        - ApiStage: !FindInMap [EnvironmentConfiguration, all, ApiStageName]
       Description: URL of the AMC Private API
 
   ApiApiGatewayAccessLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub "/aws/apigateway/${ApiApiGateway}/${ApiStageName}"
+      LogGroupName: !Sub
+        - "/aws/apigateway/${ApiApiGateway}/${ApiStage}"
+        - ApiStage: !FindInMap [EnvironmentConfiguration, all, ApiStageName]
       RetentionInDays: 90
       KmsKeyId: !GetAtt CloudWatchEncryptionKey.Arn
 
@@ -2070,8 +2115,18 @@ Resources:
         Variables:
           OTPS_TABLE_NAME: !Ref OTPsTable
           LOCKOUTS_TABLE_NAME: !Ref LockoutsTable
-          OTPS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME: !Ref OTPsTablePublicSubjectIdIndexName
-          LOCKOUTS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME: !Ref LockoutsTablePublicSubjectIdIndexName
+          OTPS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              OTPsTablePublicSubjectIdIndexName,
+            ]
+          LOCKOUTS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              LockoutsTablePublicSubjectIdIndexName,
+            ]
       Policies:
         - arn:aws:iam::aws:policy/AWSXrayWriteOnlyAccess
         - Statement:
@@ -2081,14 +2136,28 @@ Resources:
                 - dynamodb:PutItem
               Resource:
                 - !GetAtt LockoutsTable.Arn
-                - !Sub "${LockoutsTable.Arn}/index/${LockoutsTablePublicSubjectIdIndexName}"
+                - !Sub
+                  - "${LockoutsTable.Arn}/index/${LockoutsIdx}"
+                  - LockoutsIdx:
+                      !FindInMap [
+                        EnvironmentConfiguration,
+                        all,
+                        LockoutsTablePublicSubjectIdIndexName,
+                      ]
             - Effect: Allow
               Action:
                 - dynamodb:Query
                 - dynamodb:PutItem
               Resource:
                 - !GetAtt OTPsTable.Arn
-                - !Sub "${OTPsTable.Arn}/index/${OTPsTablePublicSubjectIdIndexName}"
+                - !Sub
+                  - "${OTPsTable.Arn}/index/${OTPsIdx}"
+                  - OTPsIdx:
+                      !FindInMap [
+                        EnvironmentConfiguration,
+                        all,
+                        OTPsTablePublicSubjectIdIndexName,
+                      ]
             - Effect: Allow
               Action:
                 - kms:Decrypt
@@ -2141,9 +2210,24 @@ Resources:
           OTPS_TABLE_NAME: !Ref OTPsTable
           OTP_CHECKS_TABLE_NAME: !Ref OTPChecksTable
           LOCKOUTS_TABLE_NAME: !Ref LockoutsTable
-          OTPS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME: !Ref OTPsTablePublicSubjectIdIndexName
-          OTP_CHECKS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME: !Ref OTPChecksTablePublicSubjectIdIndexName
-          LOCKOUTS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME: !Ref LockoutsTablePublicSubjectIdIndexName
+          OTPS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              OTPsTablePublicSubjectIdIndexName,
+            ]
+          OTP_CHECKS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              OTPChecksTablePublicSubjectIdIndexName,
+            ]
+          LOCKOUTS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              LockoutsTablePublicSubjectIdIndexName,
+            ]
       Policies:
         - arn:aws:iam::aws:policy/AWSXrayWriteOnlyAccess
         - Statement:
@@ -2153,21 +2237,42 @@ Resources:
                 - dynamodb:PutItem
               Resource:
                 - !GetAtt LockoutsTable.Arn
-                - !Sub "${LockoutsTable.Arn}/index/${LockoutsTablePublicSubjectIdIndexName}"
+                - !Sub
+                  - "${LockoutsTable.Arn}/index/${LockoutsIdx}"
+                  - LockoutsIdx:
+                      !FindInMap [
+                        EnvironmentConfiguration,
+                        all,
+                        LockoutsTablePublicSubjectIdIndexName,
+                      ]
             - Effect: Allow
               Action:
                 - dynamodb:Query
                 - dynamodb:PutItem
               Resource:
                 - !GetAtt OTPsTable.Arn
-                - !Sub "${OTPsTable.Arn}/index/${OTPsTablePublicSubjectIdIndexName}"
+                - !Sub
+                  - "${OTPsTable.Arn}/index/${OTPsIdx}"
+                  - OTPsIdx:
+                      !FindInMap [
+                        EnvironmentConfiguration,
+                        all,
+                        OTPsTablePublicSubjectIdIndexName,
+                      ]
             - Effect: Allow
               Action:
                 - dynamodb:Query
                 - dynamodb:PutItem
               Resource:
                 - !GetAtt OTPChecksTable.Arn
-                - !Sub "${OTPChecksTable.Arn}/index/${OTPChecksTablePublicSubjectIdIndexName}"
+                - !Sub
+                  - "${OTPChecksTable.Arn}/index/${OTPChecksIdx}"
+                  - OTPChecksIdx:
+                      !FindInMap [
+                        EnvironmentConfiguration,
+                        all,
+                        OTPChecksTablePublicSubjectIdIndexName,
+                      ]
             - Effect: Allow
               Action:
                 - kms:Decrypt
@@ -2219,8 +2324,18 @@ Resources:
         Variables:
           PASSWORD_CHECKS_TABLE_NAME: !Ref PasswordChecksTable
           LOCKOUTS_TABLE_NAME: !Ref LockoutsTable
-          PASSWORD_CHECKS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME: !Ref PasswordChecksTablePublicSubjectIdIndexName
-          LOCKOUTS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME: !Ref LockoutsTablePublicSubjectIdIndexName
+          PASSWORD_CHECKS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              PasswordChecksTablePublicSubjectIdIndexName,
+            ]
+          LOCKOUTS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              LockoutsTablePublicSubjectIdIndexName,
+            ]
           ACCOUNT_DATA_API_URL:
             !FindInMap [
               EnvironmentConfiguration,
@@ -2236,14 +2351,28 @@ Resources:
                 - dynamodb:PutItem
               Resource:
                 - !GetAtt LockoutsTable.Arn
-                - !Sub "${LockoutsTable.Arn}/index/${LockoutsTablePublicSubjectIdIndexName}"
+                - !Sub
+                  - "${LockoutsTable.Arn}/index/${LockoutsIdx}"
+                  - LockoutsIdx:
+                      !FindInMap [
+                        EnvironmentConfiguration,
+                        all,
+                        LockoutsTablePublicSubjectIdIndexName,
+                      ]
             - Effect: Allow
               Action:
                 - dynamodb:Query
                 - dynamodb:PutItem
               Resource:
                 - !GetAtt PasswordChecksTable.Arn
-                - !Sub "${PasswordChecksTable.Arn}/index/${PasswordChecksTablePublicSubjectIdIndexName}"
+                - !Sub
+                  - "${PasswordChecksTable.Arn}/index/${PasswordChecksIdx}"
+                  - PasswordChecksIdx:
+                      !FindInMap [
+                        EnvironmentConfiguration,
+                        all,
+                        PasswordChecksTablePublicSubjectIdIndexName,
+                      ]
             - Effect: Allow
               Action:
                 - kms:Decrypt
@@ -2294,7 +2423,12 @@ Resources:
       Environment:
         Variables:
           LOCKOUTS_TABLE_NAME: !Ref LockoutsTable
-          LOCKOUTS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME: !Ref LockoutsTablePublicSubjectIdIndexName
+          LOCKOUTS_TABLE_PUBLIC_SUBJECT_ID_INDEX_NAME:
+            !FindInMap [
+              EnvironmentConfiguration,
+              all,
+              LockoutsTablePublicSubjectIdIndexName,
+            ]
       Policies:
         - arn:aws:iam::aws:policy/AWSXrayWriteOnlyAccess
         - Statement:
@@ -2303,7 +2437,14 @@ Resources:
                 - dynamodb:Query
               Resource:
                 - !GetAtt LockoutsTable.Arn
-                - !Sub "${LockoutsTable.Arn}/index/${LockoutsTablePublicSubjectIdIndexName}"
+                - !Sub
+                  - "${LockoutsTable.Arn}/index/${LockoutsIdx}"
+                  - LockoutsIdx:
+                      !FindInMap [
+                        EnvironmentConfiguration,
+                        all,
+                        LockoutsTablePublicSubjectIdIndexName,
+                      ]
             - Effect: Allow
               Action:
                 - kms:Decrypt
@@ -2406,8 +2547,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiApiGatewayHighLatencyAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -2425,7 +2574,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiTokenLambdaErrorsAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -2446,8 +2599,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiTokenLambdaThrottlesAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -2465,7 +2626,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiTokenLambdaDurationAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -2483,7 +2648,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiTokenLambdaColdStartInitDurationMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -2520,7 +2689,11 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
           - !Ref AWS::NoValue
 
   ApiTokenLambdaLogWarnByContextMetricFilter:
@@ -2610,8 +2783,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiTokenLambda5XXResponseMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -2665,7 +2846,11 @@ Resources:
       DatapointsToAlarm: 3
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiJourneyOutcomeLambdaErrorsAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -2686,8 +2871,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiJourneyOutcomeLambdaThrottlesAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -2705,7 +2898,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiJourneyOutcomeLambdaDurationAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -2723,7 +2920,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiJourneyOutcomeLambdaColdStartInitDurationMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -2760,7 +2961,11 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
           - !Ref AWS::NoValue
 
   ApiJourneyOutcomeLambdaLogWarnByContextMetricFilter:
@@ -2850,8 +3055,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiJourneyOutcomeLambda5XXResponseMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -2905,7 +3118,11 @@ Resources:
       DatapointsToAlarm: 3
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiGenerateOTPLambdaErrorsAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -2926,8 +3143,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiGenerateOTPLambdaAvailabilityAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -2959,7 +3184,11 @@ Resources:
       DatapointsToAlarm: 3
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiGenerateOTPLambdaLogErrorAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -2977,8 +3206,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiGenerateOTPLambdaThrottlesAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -2996,7 +3233,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiGenerateOTPLambdaDurationAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3014,7 +3255,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiGenerateOTPLambdaColdStartInitDurationMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -3051,7 +3296,11 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
           - !Ref AWS::NoValue
 
   ApiCheckOTPLambdaErrorsAlarm:
@@ -3073,8 +3322,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiCheckOTPLambdaAvailabilityAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3106,7 +3363,11 @@ Resources:
       DatapointsToAlarm: 3
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiCheckOTPLambdaLogErrorAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3124,8 +3385,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiCheckOTPLambdaThrottlesAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3143,7 +3412,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiCheckOTPLambdaDurationAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3161,7 +3434,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiCheckOTPLambdaColdStartInitDurationMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -3198,7 +3475,11 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
           - !Ref AWS::NoValue
 
   ApiCheckPasswordLambdaErrorsAlarm:
@@ -3220,8 +3501,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiCheckPasswordLambdaAvailabilityAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3253,7 +3542,11 @@ Resources:
       DatapointsToAlarm: 3
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiCheckPasswordLambdaLogErrorAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3271,8 +3564,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiCheckPasswordLambdaThrottlesAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3290,7 +3591,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiCheckPasswordLambdaDurationAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3308,7 +3613,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiCheckPasswordLambdaColdStartInitDurationMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -3345,7 +3654,11 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
           - !Ref AWS::NoValue
 
   ApiLockoutsLambdaErrorsAlarm:
@@ -3367,8 +3680,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiLockoutsLambdaAvailabilityAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3400,7 +3721,11 @@ Resources:
       DatapointsToAlarm: 3
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiLockoutsLambdaLogErrorAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3418,8 +3743,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiLockoutsLambdaThrottlesAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3437,7 +3770,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiLockoutsLambdaDurationAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -3455,7 +3792,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   ApiLockoutsLambdaColdStartInitDurationMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -3492,7 +3833,11 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
           - !Ref AWS::NoValue
 
   ApiGenerateOTPLambdaLogCriticalMetricFilter:
@@ -4035,8 +4380,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   FrontendApiGatewayHighLatencyAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -4054,7 +4407,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   FrontendLambdaErrorsAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -4075,8 +4432,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   FrontendLambdaThrottlesAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -4094,7 +4459,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   FrontendLambdaLogWarnByContextMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -4191,8 +4560,16 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-SecondLineAlertsTopicArn
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-SecondLineAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   FrontendLambda5XXResponseMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -4246,7 +4623,11 @@ Resources:
       DatapointsToAlarm: 3
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   FrontendLambdaDurationAlarm:
     Type: AWS::CloudWatch::Alarm
@@ -4264,7 +4645,11 @@ Resources:
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
-        - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+        - Fn::ImportValue:
+            Fn::Sub:
+              - "${AlertsStack}-WarningAlertsTopicArn"
+              - AlertsStack:
+                  !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
 
   FrontendLambdaColdStartInitDurationMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -4301,7 +4686,11 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
           - !Ref AWS::NoValue
 
   FrontendApiGatewayHighTrafficAnomalyAlarm:
@@ -4331,7 +4720,11 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
           - !Ref AWS::NoValue
 
   FrontendApiGatewayLowTrafficAlarm:
@@ -4352,7 +4745,11 @@ Resources:
       AlarmActions:
         - !If
           - IsProduction
-          - Fn::ImportValue: !Sub ${AlertsStackName}-WarningAlertsTopicArn
+          - Fn::ImportValue:
+              Fn::Sub:
+                - "${AlertsStack}-WarningAlertsTopicArn"
+                - AlertsStack:
+                    !FindInMap [EnvironmentConfiguration, all, AlertsStackName]
           - !Ref AWS::NoValue
 
   StubsMockClientECPrivateKeySSM:
@@ -4527,7 +4924,9 @@ Resources:
           DEFAULT_AUDIENCE: !Sub "https://manage.${Environment}.account.gov.uk/authorize"
           ACCESS_TOKEN_ISSUER: !Sub "https://stubs.manage.${Environment}.account.gov.uk"
           AUTHORIZE_URL: !Sub "https://manage.${Environment}.account.gov.uk/authorize"
-          INTERNAL_API_URL: !Sub "https://${ApiApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${ApiStageName}"
+          INTERNAL_API_URL: !Sub
+            - "https://${ApiApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${ApiStage}"
+            - ApiStage: !FindInMap [EnvironmentConfiguration, all, ApiStageName]
           ROOT_DOMAIN:
             !FindInMap [EnvironmentConfiguration, !Ref Environment, rootDomain]
           AMC_ROOT_DOMAIN:
