@@ -111,10 +111,17 @@ describe("accountManagementApiClient", () => {
       const client = new AccountManagementApiClient(mockAccessToken, mockEvent);
       const adapiAccessToken = "test-adapi-access-token";
       const publicSubjectId = "test-public-subject-id";
+      const rpClientId = "test-rp-client-id";
+      const reason = "USER_INITIATED_SELF_SERVE";
 
       mockThisFetch.mockResolvedValueOnce(new Response());
 
-      await client.deleteAccount(adapiAccessToken, publicSubjectId);
+      await client.deleteAccount(
+        adapiAccessToken,
+        publicSubjectId,
+        reason,
+        rpClientId,
+      );
 
       expect(mockThisFetch).toHaveBeenCalledWith(
         `https://api.example.com/accounts/${publicSubjectId}`,
@@ -122,8 +129,13 @@ describe("accountManagementApiClient", () => {
           method: "DELETE",
           headers: {
             Authorization: `Bearer ${mockAccessToken}`,
+            "Content-Type": "application/json",
             "X-ADAPI-AccessToken": adapiAccessToken,
           },
+          body: JSON.stringify({
+            reason,
+            clientId: rpClientId,
+          }),
         },
       );
     });
@@ -137,6 +149,8 @@ describe("accountManagementApiClient", () => {
       const result = await client.deleteAccount(
         "test-adapi-access-token",
         "test-public-subject-id",
+        "USER_INITIATED_SELF_SERVE",
+        "test-rp-client-id",
       );
 
       expect(result).toStrictEqual({

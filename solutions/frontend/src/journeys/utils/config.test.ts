@@ -83,6 +83,7 @@ describe("journeys", () => {
     });
     expect(result.requiredClaims).toStrictEqual([
       "account_data_api_access_token",
+      "rp_client_id",
     ]);
   });
 });

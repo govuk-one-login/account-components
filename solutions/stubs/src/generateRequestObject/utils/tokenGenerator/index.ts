@@ -187,6 +187,7 @@ export function getJwtPayload(
     sub: userCommonSubjectId,
     public_sub: userPublicSubjectId,
     email: userEmailAddress,
+    rp_client_id: "fake-rp-client-id",
   };
 }
 
