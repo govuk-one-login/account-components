@@ -208,6 +208,8 @@ const getUserAisStatus = async (request: FastifyRequest) => {
 
   return await accountInterventionsServiceApiClient.getUserAisStatus(
     request.session.claims.sub,
+    request.session.claims.email,
+    request.session.claims.client_id,
   );
 };
 
