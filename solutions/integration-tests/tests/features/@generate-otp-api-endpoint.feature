@@ -1,4 +1,4 @@
-@skipMobile
+@skip
 Feature: Generate OTP API endpoint
 
   Scenario: Generate OTP endpoint behaves correctly

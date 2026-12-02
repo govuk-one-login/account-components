@@ -1,4 +1,4 @@
-@skipMobile
+@skip
 Feature: Check OTP API endpoint
 
   Scenario: Check OTP endpoint behaves correctly

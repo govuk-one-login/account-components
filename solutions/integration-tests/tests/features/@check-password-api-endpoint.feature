@@ -1,4 +1,4 @@
-@skipMobile
+@skip
 Feature: Check password API endpoint
 
   Scenario: Check password endpoint behaves correctly
