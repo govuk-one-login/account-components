@@ -4,10 +4,12 @@ import { Scope } from "../../../../../commons/utils/commonTypes.js";
 
 const mockCheckOTP = vi.fn();
 const mockCompleteJourneyActionSuccessfully = vi.fn();
+const mockStartJourneyAction = vi.fn();
 
 vi.mock(import("../../utils/journeyActions.js"), async (importOriginal) => ({
   ...(await importOriginal()),
   completeJourneyActionSuccessfully: mockCompleteJourneyActionSuccessfully,
+  startJourneyAction: mockStartJourneyAction,
 }));
 
 // @ts-expect-error
@@ -62,6 +64,11 @@ describe("verifyEmailAddress handlers", () => {
         mockReply as FastifyReply,
       );
 
+      expect(mockStartJourneyAction).toHaveBeenCalledWith(
+        { action: "email-otp" },
+        mockRequest,
+        mockReply,
+      );
       expect(mockReply.render).toHaveBeenCalledWith(
         "journeys/account-delete/templates/verifyEmailAddress.njk",
         {

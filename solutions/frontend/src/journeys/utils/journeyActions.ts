@@ -9,6 +9,7 @@ import type { DistributiveOmit } from "../../../../commons/utils/commonTypes.js"
 
 export const journeyActionNames = {
   testingJourneyAction: "testing-journey-action",
+  landing: "landing",
   emailOtp: "email-otp",
   verifyPassword: "verify-password", // pragma: allowlist secret
   confirmDelete: "confirm-delete",
@@ -99,6 +100,8 @@ export type JourneyAction<
 interface JourneyActionDetails {
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   testingJourneyAction: {};
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  landing: {};
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   emailOtp: {};
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type

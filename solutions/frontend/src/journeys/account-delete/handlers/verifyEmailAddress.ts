@@ -10,7 +10,10 @@ import * as v from "valibot";
 import { Scope } from "../../../../../commons/utils/commonTypes.js";
 import { InternalApiClient } from "../../../../../commons/utils/apiClients/internalApiClient.js";
 import { LockoutType, Source } from "../../../../../commons/utils/constants.js";
-import { completeJourneyActionSuccessfully } from "../../utils/journeyActions.js";
+import {
+  completeJourneyActionSuccessfully,
+  startJourneyAction,
+} from "../../utils/journeyActions.js";
 
 const render = async (
   request: FastifyRequest,
@@ -38,6 +41,8 @@ export async function verifyEmailAddressGetHandler(
   request: FastifyRequest,
   reply: FastifyReply,
 ) {
+  await startJourneyAction<"emailOtp">({ action: "email-otp" }, request, reply);
+
   await render(request, reply);
   return reply;
 }

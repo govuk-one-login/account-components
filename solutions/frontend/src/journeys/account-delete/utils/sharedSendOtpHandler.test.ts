@@ -78,6 +78,30 @@ describe("sharedSendOtpHandler", () => {
     expect(result).toBe(mockReply);
   });
 
+  it("should call preRedirectCallback before redirecting when provided", async () => {
+    mockGenerateOTP.mockResolvedValue({
+      success: true,
+      result: { otp: "123456" },
+    });
+    const callOrder: string[] = [];
+    const preRedirectCallback = vi.fn().mockImplementation(async () => {
+      callOrder.push("callback");
+    });
+    vi.mocked(mockReply.redirect!).mockImplementation(() => {
+      callOrder.push("redirect");
+      return mockReply as FastifyReply;
+    });
+
+    await sharedSendOtpHandler(
+      mockRequest as FastifyRequest,
+      mockReply as FastifyReply,
+      preRedirectCallback,
+    );
+
+    expect(preRedirectCallback).toHaveBeenCalledExactlyOnceWith();
+    expect(callOrder).toEqual(["callback", "redirect"]);
+  });
+
   it("should send lockedOutSecurityCodeRequestedTooManyTimes event and redirect when TooManyOTPsRequested", async () => {
     mockGenerateOTP.mockResolvedValue({
       success: false,

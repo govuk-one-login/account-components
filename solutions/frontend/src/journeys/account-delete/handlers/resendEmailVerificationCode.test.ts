@@ -2,9 +2,15 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { FastifyRequest, FastifyReply } from "fastify";
 
 const mockSharedSendOtpHandler = vi.fn();
+const mockStartJourneyAction = vi.fn();
 
 vi.mock(import("../utils/sharedSendOtpHandler.js"), () => ({
   sharedSendOtpHandler: mockSharedSendOtpHandler,
+}));
+
+vi.mock(import("../../utils/journeyActions.js"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  startJourneyAction: mockStartJourneyAction,
 }));
 
 const {
@@ -42,6 +48,11 @@ describe("resendEmailVerificationCode handlers", () => {
         mockReply as FastifyReply,
       );
 
+      expect(mockStartJourneyAction).toHaveBeenCalledWith(
+        { action: "email-otp" },
+        mockRequest,
+        mockReply,
+      );
       expect(mockReply.render).toHaveBeenCalledWith(
         "journeys/account-delete/templates/resendEmailVerificationCode.njk",
         {

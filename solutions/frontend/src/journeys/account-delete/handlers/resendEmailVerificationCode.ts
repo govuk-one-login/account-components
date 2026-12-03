@@ -2,6 +2,7 @@ import { type FastifyReply, type FastifyRequest } from "fastify";
 import assert from "node:assert";
 import { paths } from "../../../utils/paths.js";
 import { sharedSendOtpHandler } from "../utils/sharedSendOtpHandler.js";
+import { startJourneyAction } from "../../utils/journeyActions.js";
 
 const render = async (
   request: FastifyRequest,
@@ -27,6 +28,8 @@ export async function resendEmailVerificationCodeGetHandler(
   request: FastifyRequest,
   reply: FastifyReply,
 ) {
+  await startJourneyAction<"emailOtp">({ action: "email-otp" }, request, reply);
+
   await render(request, reply);
   return reply;
 }
