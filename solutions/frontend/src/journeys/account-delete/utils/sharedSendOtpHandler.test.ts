@@ -99,7 +99,7 @@ describe("sharedSendOtpHandler", () => {
     );
 
     expect(preRedirectCallback).toHaveBeenCalledExactlyOnceWith();
-    expect(callOrder).toEqual(["callback", "redirect"]);
+    expect(callOrder).toStrictEqual(["callback", "redirect"]);
   });
 
   it("should send lockedOutSecurityCodeRequestedTooManyTimes event and redirect when TooManyOTPsRequested", async () => {
