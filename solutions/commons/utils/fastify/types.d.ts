@@ -73,9 +73,7 @@ declare module "fastify" {
         }>
       | undefined;
   }
-}
 
-declare module "fastify" {
   interface Session {
     expires?: number;
     _csrf?: string;
