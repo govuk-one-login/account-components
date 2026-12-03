@@ -58,6 +58,9 @@ Feature: Delete account
     """
     {
       "actions": [{
+        "action": "landing",
+        "success": true
+      }, {
         "action": "email-otp",
         "success": true
       }, {
@@ -88,7 +91,7 @@ Feature: Delete account
     """
     {
       "actions": [{
-        "action": "email-otp",
+        "action": "landing",
         "details": {
           "error": {
             "code": 1002,
@@ -142,7 +145,7 @@ Feature: Delete account
     """
     {
       "actions": [{
-        "action": "email-otp",
+        "action": "landing",
         "details": {
           "error": {
             "code": 1002,
@@ -202,7 +205,7 @@ Feature: Delete account
     """
     {
       "actions": [{
-        "action": "email-otp",
+        "action": "landing",
         "details": {
           "error": {
             "code": 1002,
@@ -273,6 +276,9 @@ Feature: Delete account
     """
     {
       "actions": [{
+        "action": "landing",
+        "success": true
+      }, {
         "action": "email-otp",
         "success": true
       }, {
@@ -326,6 +332,9 @@ Feature: Delete account
     """
     {
       "actions": [{
+        "action": "landing",
+        "success": true
+      }, {
         "action": "email-otp",
         "success": true
       }, {
