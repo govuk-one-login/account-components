@@ -7,7 +7,7 @@
   },
   "scripts": {
     "run:all": "cd ../../ && export IS_INTEGRATION_TEST=1; npm run run:all",
-    "build": "docker build -t account-components-integration-test .",
+    "build": "[ -n \"$CI\" ] && docker image inspect account-components-integration-test > /dev/null 2>&1 || docker build -t account-components-integration-test .",
     "install-browsers": "playwright install --with-deps chromium",
     "start-test-server": "npm run build && docker run --network=host --rm --init account-components-integration-test run-server",
     "watch": "nodemon -w ./tests -w ./utils -w ./.env.ts -w ./.env -e \"*\" --exec \"bddgen\"",
