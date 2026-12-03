@@ -34,17 +34,17 @@ create_docker_network() {
 build_images() {
   echo "Building Docker images"
 
+  if [[ -n "$CI" ]] && docker image inspect account-components-aws-emulator > /dev/null 2>&1; then
+    echo "Skipping Docker build in CI as image already exists"
+    return 0
+  fi  
+
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
   case "$(uname -m)" in
     arm64|aarch64) RPM_ARCH="aarch64" ;;
     *) RPM_ARCH="x86_64" ;;
   esac
-
-  if [[ -n "$CI" ]] && docker image inspect account-components-aws-emulator > /dev/null 2>&1; then
-    echo "Skipping Docker build in CI as image already exists"
-    return 0
-  fi
 
   docker build -t account-components-aws-emulator --build-arg RPM_ARCH="$RPM_ARCH" -f "$SCRIPT_DIR/aws-emulator/Dockerfile" "$SCRIPT_DIR"
 
