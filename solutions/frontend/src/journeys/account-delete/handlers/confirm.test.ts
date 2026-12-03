@@ -63,6 +63,8 @@ describe("confirm handlers", () => {
           account_data_api_access_token: "test-adapi-token",
           account_interventions_service_api_access_token: "test-ais-token",
           sub: "test-sub",
+          email: "test@example.com",
+          client_id: "test-client-id",
           public_sub: "test-public-sub",
           rp_client_id: "test-rp-client-id",
           redirect_uri: "https://example.com/callback",

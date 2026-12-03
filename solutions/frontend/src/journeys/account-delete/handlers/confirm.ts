@@ -46,6 +46,8 @@ export async function confirmPostHandler(
   const userAisStatus =
     await accountInterventionsServiceApiClient.getUserAisStatus(
       request.session.claims.sub,
+      request.session.claims.email,
+      request.session.claims.client_id,
     );
 
   if (!userAisStatus.success) {
