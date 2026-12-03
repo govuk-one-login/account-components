@@ -64,6 +64,9 @@ Feature: Delete account
         "action": "email-otp",
         "success": true
       }, {
+        "action": "landing",
+        "success": true
+      }, {
         "action": "verify-password",
         "success": true
       }, {
