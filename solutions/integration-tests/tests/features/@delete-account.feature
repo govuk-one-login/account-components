@@ -68,14 +68,11 @@ Feature: Delete account
 
   # Should fail because of known accessibility issues
   @failMobile
-  Scenario: Email code requested too many times
+  Scenario: Email code requested too many times (start of journey)
     Given I go to the journey initiator
-    And I select the option beginning with "Too many OTPs requested" in the "Generate OTP" select
-    And I begin a "account-delete" journey    
-    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
-  
-    Given I click the "Start" button
-    Then the page title is prefixed with "You asked to resend the security code too many times"
+    And I select the option beginning with "Locked out - too many OTPs requested" in the "Get lockouts" select
+    And I begin a "account-delete" journey
+    Then the page title is prefixed with "You asked to resend the security code too many times"    
     And the page looks as expected
     And the page meets our accessibility standards
 
@@ -99,11 +96,63 @@ Feature: Delete account
       "sub": "urn:fdc:gov.uk:default",
       "success": false
     }    
-    """    
+    """
+
+  Scenario: Email code requested too many times (in journey)
+    Given I go to the journey initiator
+    And I select the option beginning with "Too many OTPs requested" in the "Generate OTP" select
+    And I begin a "account-delete" journey    
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
+  
+    Given I click the "Start" button
+    # This is not what the user will actually see in this scenario.
+    # They will see the "You asked to resend the security code too many times" page.
+    # In reality the following occurs: user clicks "Start" to request an OTP,
+    # OTP generation endpoint responds indicating that they are locked out,
+    # they are redirected to the lockout page which checks that the correct
+    # type of lockout exists, it does and so they are shown the page.
+    # In the stubbed scenario the following occurs: user clicks "Start" to request an OTP,
+    # OTP generation endpoint responds indicating that they are locked out,
+    # they are redirected to the lockout page which checks that the correct
+    # type of lockout exists, it doesn't because the stub endpoint for getting lockouts
+    # returns no lockouts, therefore the user is sent back into the journey.
+    # The fact that the user is redirected back to the same state of journey, rather than
+    # the next state of the journey is proof that this is working as expected.
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
 
   # Should fail because of known accessibility issues
   @failMobile
-  Scenario: Too many email codes entered
+  Scenario: Too many email codes entered (start of journey)
+    Given I go to the journey initiator
+    And I select the option beginning with "Locked out - too many incorrect OTPs entered" in the "Get lockouts" select
+    And I begin a "account-delete" journey
+    Then the page title is prefixed with "You entered the wrong security code too many times"    
+    And the page looks as expected
+    And the page meets our accessibility standards
+
+    Given I click the "try signing in again" link
+    Then the page contains the text "Client callback"
+    And the journey outcome matches the object:
+    """
+    {
+      "actions": [{
+        "action": "temp-account-delete-action",
+        "details": {
+          "error": {
+            "code": 1002,
+            "description": "UserAbortedJourney"
+          }      
+        },        
+        "success": false
+      }],
+      "email": "testuser@test.null.local",
+      "scope": "account-delete",
+      "sub": "urn:fdc:gov.uk:default",
+      "success": false
+    }    
+    """
+
+  Scenario: Too many email codes entered (in journey)
     Given I go to the journey initiator
     And I select the option beginning with "Too many incorrect OTPs entered" in the "Check OTP" select
     And I begin a "account-delete" journey    
@@ -113,8 +162,31 @@ Feature: Delete account
     Then the page title is prefixed with "Enter the code sent to your email address"
 
     Given I enter an incorrect verification code
-    And I click the "Continue" button    
-    Then the page title is prefixed with "You entered the wrong security code too many times"
+    And I click the "Continue" button
+    # This is not what the user will actually see in this scenario.
+    # They will see the "You entered the wrong security code too many times" page.
+    # In reality the following occurs: user clicks "Start" to request an OTP,
+    # user enters an OTP,
+    # OTP check endpoint responds indicating that they are locked out,
+    # they are redirected to the lockout page which checks that the correct
+    # type of lockout exists, it does and so they are shown the page.
+    # In the stubbed scenario the following occurs: user clicks "Start" to request an OTP,
+    # user enters an OTP,
+    # OTP check endpoint responds indicating that they are locked out,
+    # they are redirected to the lockout page which checks that the correct
+    # type of lockout exists, it doesn't because the stub endpoint for getting lockouts
+    # returns no lockouts, therefore the user is sent back into the journey.
+    # The fact that the user is redirected back to the same state of journey, rather than
+    # the next state of the journey is proof that this is working as expected.
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
+
+  # Should fail because of known accessibility issues
+  @failMobile
+  Scenario: Too many passwords entered (start of journey)
+    Given I go to the journey initiator
+    And I select the option beginning with "Locked out - too many incorrect passwords entered" in the "Get lockouts" select
+    And I begin a "account-delete" journey
+    Then the page title is prefixed with "You entered the wrong password too many times"    
     And the page looks as expected
     And the page meets our accessibility standards
 
@@ -140,9 +212,7 @@ Feature: Delete account
     }    
     """
 
-  # Should fail because of known accessibility issues
-  @failMobile
-  Scenario: Too many passwords entered
+  Scenario: Too many passwords entered (in journey)
     Given I go to the journey initiator
     And I select the option beginning with "Too many incorrect passwords entered" in the "Check password" select
     And I begin a "account-delete" journey    
@@ -157,31 +227,22 @@ Feature: Delete account
   
     Given I enter an incorrect password
     And I click the "Continue" button    
-    Then the page title is prefixed with "You entered the wrong password too many times"
-    And the page looks as expected
-    And the page meets our accessibility standards
-
-    Given I click the "try signing in again" link
-    Then the page contains the text "Client callback"
-    And the journey outcome matches the object:
-    """
-    {
-      "actions": [{
-        "action": "temp-account-delete-action",
-        "details": {
-          "error": {
-            "code": 1002,
-            "description": "UserAbortedJourney"
-          }      
-        },        
-        "success": false
-      }],
-      "email": "testuser@test.null.local",
-      "scope": "account-delete",
-      "sub": "urn:fdc:gov.uk:default",
-      "success": false
-    }    
-    """
+    # This is not what the user will actually see in this scenario.
+    # They will see the "You entered the wrong password too many times" page.
+    # In reality the following occurs: user clicks "Start" to request an OTP,
+    # user enters an OTP, user enters a password,    
+    # password check endpoint responds indicating that they are locked out,
+    # they are redirected to the lockout page which checks that the correct
+    # type of lockout exists, it does and so they are shown the page.
+    # In the stubbed scenario the following occurs: user clicks "Start" to request an OTP,
+    # user enters an OTP, user enters a password,      
+    # password check endpoint responds indicating that they are locked out,
+    # they are redirected to the lockout page which checks that the correct
+    # type of lockout exists, it doesn't because the stub endpoint for getting lockouts
+    # returns no lockouts, therefore the user is sent back into the journey.
+    # The fact that the user is redirected back to the same state of journey, rather than
+    # the next state of the journey is proof that this is working as expected.
+    Then the page title is prefixed with "Enter your password"
 
   Scenario: Interventions on account (blocked)
     Given I go to the journey initiator
