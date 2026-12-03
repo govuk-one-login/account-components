@@ -1,6 +1,9 @@
 import { type FastifyReply, type FastifyRequest } from "fastify";
 import assert from "node:assert";
-import { startJourneyAction } from "../../utils/journeyActions.js";
+import {
+  completeJourneyActionSuccessfully,
+  startJourneyAction,
+} from "../../utils/journeyActions.js";
 import { sharedSendOtpHandler } from "../utils/sharedSendOtpHandler.js";
 import { InternalApiClient } from "../../../../../commons/utils/apiClients/internalApiClient.js";
 import { LockoutType, Source } from "../../../../../commons/utils/constants.js";
@@ -19,11 +22,7 @@ export async function introductionGetHandler(
   request: FastifyRequest,
   reply: FastifyReply,
 ) {
-  await startJourneyAction<"tempAccountDeleteAction">(
-    { action: "temp-account-delete-action" },
-    request,
-    reply,
-  );
+  await startJourneyAction<"landing">({ action: "landing" }, request, reply);
 
   assert.ok(request.session.claims);
   assert.ok(reply.journeyStates?.[Scope.accountDelete]);
@@ -95,5 +94,14 @@ export async function introductionPostHandler(
   request: FastifyRequest,
   reply: FastifyReply,
 ) {
-  return await sharedSendOtpHandler(request, reply);
+  return await sharedSendOtpHandler(request, reply, async () => {
+    await completeJourneyActionSuccessfully<"landing">(
+      {
+        action: "landing",
+        details: {},
+      },
+      request,
+      reply,
+    );
+  });
 }

@@ -43,20 +43,20 @@ describe("journeyActions", () => {
     });
 
     it("should initialise journeyActions and push the action when journeyActions is undefined", async () => {
-      await startJourneyAction<"tempAccountDeleteAction">(
-        { action: "temp-account-delete-action" },
+      await startJourneyAction<"confirmDelete">(
+        { action: "confirm-delete" },
         mockRequest as unknown as FastifyRequest,
         mockReply as FastifyReply,
       );
 
       expect(mockRequest.session.journeyActions).toStrictEqual([
-        { action: "temp-account-delete-action", startedAt: 1500 },
+        { action: "confirm-delete", startedAt: 1500 },
       ]);
     });
 
     it("should push the action to existing journeyActions", async () => {
       mockRequest.session.journeyActions = [
-        { action: "temp-account-delete-action", startedAt: 500 },
+        { action: "confirm-delete", startedAt: 500 },
       ] as FastifySessionObject["journeyActions"];
 
       await startJourneyAction<"passkeyCreate">(
@@ -66,24 +66,24 @@ describe("journeyActions", () => {
       );
 
       expect(mockRequest.session.journeyActions).toStrictEqual([
-        { action: "temp-account-delete-action", startedAt: 500 },
+        { action: "confirm-delete", startedAt: 500 },
         { action: "passkey-create", startedAt: 1500 },
       ]);
     });
 
     it("should not push a duplicate when the action is already in progress", async () => {
       mockRequest.session.journeyActions = [
-        { action: "temp-account-delete-action", startedAt: 500 },
+        { action: "confirm-delete", startedAt: 500 },
       ] as FastifySessionObject["journeyActions"];
 
-      await startJourneyAction<"tempAccountDeleteAction">(
-        { action: "temp-account-delete-action" },
+      await startJourneyAction<"confirmDelete">(
+        { action: "confirm-delete" },
         mockRequest as unknown as FastifyRequest,
         mockReply as FastifyReply,
       );
 
       expect(mockRequest.session.journeyActions).toStrictEqual([
-        { action: "temp-account-delete-action", startedAt: 500 },
+        { action: "confirm-delete", startedAt: 500 },
       ]);
     });
 
@@ -103,8 +103,8 @@ describe("journeyActions", () => {
       mockCreateEvent.mockReturnValue({ event_name: "AMC_ACTION_STARTED" });
       mockSendAuditEvent.mockResolvedValue(undefined);
 
-      await startJourneyAction<"tempAccountDeleteAction">(
-        { action: "temp-account-delete-action" },
+      await startJourneyAction<"confirmDelete">(
+        { action: "confirm-delete" },
         mockRequest as unknown as FastifyRequest,
         mockReply as FastifyReply,
       );
@@ -117,7 +117,7 @@ describe("journeyActions", () => {
           event_name: "AMC_ACTION_STARTED",
           client_id: "client-123",
           extensions: expect.objectContaining({
-            account_action: "temp-account-delete-action",
+            account_action: "confirm-delete",
             amc_scope: "account-delete",
           }),
         }),
@@ -126,8 +126,8 @@ describe("journeyActions", () => {
     });
 
     it("should not send an audit event when awsLambda event is not present", async () => {
-      await startJourneyAction<"tempAccountDeleteAction">(
-        { action: "temp-account-delete-action" },
+      await startJourneyAction<"confirmDelete">(
+        { action: "confirm-delete" },
         mockRequest as unknown as FastifyRequest,
         mockReply as FastifyReply,
       );
@@ -143,9 +143,9 @@ describe("journeyActions", () => {
 
     it("should throw when there are no current journey actions", async () => {
       await expect(
-        completeJourneyActionSuccessfully<"tempAccountDeleteAction">(
+        completeJourneyActionSuccessfully<"confirmDelete">(
           {
-            action: "temp-account-delete-action",
+            action: "confirm-delete",
             details: {},
           },
           mockRequest as unknown as FastifyRequest,
@@ -160,27 +160,27 @@ describe("journeyActions", () => {
       ] as FastifySessionObject["journeyActions"];
 
       await expect(
-        completeJourneyActionSuccessfully<"tempAccountDeleteAction">(
+        completeJourneyActionSuccessfully<"confirmDelete">(
           {
-            action: "temp-account-delete-action",
+            action: "confirm-delete",
             details: {},
           },
           mockRequest as unknown as FastifyRequest,
           mockReply as FastifyReply,
         ),
       ).rejects.toThrow(
-        'In progress action of type "temp-account-delete-action" not found in journey actions',
+        'In progress action of type "confirm-delete" not found in journey actions',
       );
     });
 
     it("should complete the action successfully with startedAt preserved and completedAt set", async () => {
       mockRequest.session.journeyActions = [
-        { action: "temp-account-delete-action", startedAt: 500 },
+        { action: "confirm-delete", startedAt: 500 },
       ] as FastifySessionObject["journeyActions"];
 
-      await completeJourneyActionSuccessfully<"tempAccountDeleteAction">(
+      await completeJourneyActionSuccessfully<"confirmDelete">(
         {
-          action: "temp-account-delete-action",
+          action: "confirm-delete",
           details: {},
         },
         mockRequest as unknown as FastifyRequest,
@@ -189,7 +189,7 @@ describe("journeyActions", () => {
 
       expect(mockRequest.session.journeyActions).toStrictEqual([
         {
-          action: "temp-account-delete-action",
+          action: "confirm-delete",
           success: true,
           details: {},
           startedAt: 500,
@@ -207,9 +207,7 @@ describe("journeyActions", () => {
           email: "test@example.com",
           public_sub: "public-sub-123",
         },
-        journeyActions: [
-          { action: "temp-account-delete-action", startedAt: 500 },
-        ],
+        journeyActions: [{ action: "confirm-delete", startedAt: 500 }],
       } as unknown as typeof mockRequest.session;
       mockGetCommonAuditEventProps.mockReturnValue({
         user: { session_id: "session-123" },
@@ -217,9 +215,9 @@ describe("journeyActions", () => {
       mockCreateEvent.mockReturnValue({ event_name: "AMC_ACTION_COMPLETED" });
       mockSendAuditEvent.mockResolvedValue(undefined);
 
-      await completeJourneyActionSuccessfully<"tempAccountDeleteAction">(
+      await completeJourneyActionSuccessfully<"confirmDelete">(
         {
-          action: "temp-account-delete-action",
+          action: "confirm-delete",
           details: {},
         },
         mockRequest as unknown as FastifyRequest,
@@ -233,7 +231,7 @@ describe("journeyActions", () => {
           event_timestamp_ms: 1000,
           event_name: "AMC_ACTION_COMPLETED",
           extensions: expect.objectContaining({
-            account_action: "temp-account-delete-action",
+            account_action: "confirm-delete",
             account_action_overall_success: true,
           }),
         }),
@@ -251,7 +249,7 @@ describe("journeyActions", () => {
       await expect(
         completeJourneyActionUnsuccessfully(
           {
-            action: "temp-account-delete-action",
+            action: "confirm-delete",
             error: {
               code: 1001,
               description: "UserSignedOut",
@@ -272,7 +270,7 @@ describe("journeyActions", () => {
       await expect(
         completeJourneyActionUnsuccessfully(
           {
-            action: "temp-account-delete-action",
+            action: "confirm-delete",
             error: {
               code: 1001,
               description: "UserSignedOut",
@@ -283,18 +281,18 @@ describe("journeyActions", () => {
           mockReply as FastifyReply,
         ),
       ).rejects.toThrow(
-        'In progress action of type "temp-account-delete-action" not found in journey actions',
+        'In progress action of type "confirm-delete" not found in journey actions',
       );
     });
 
     it("should complete the action unsuccessfully with startedAt preserved and completedAt set", async () => {
       mockRequest.session.journeyActions = [
-        { action: "temp-account-delete-action", startedAt: 500 },
+        { action: "confirm-delete", startedAt: 500 },
       ] as FastifySessionObject["journeyActions"];
 
       await completeJourneyActionUnsuccessfully(
         {
-          action: "temp-account-delete-action",
+          action: "confirm-delete",
           error: {
             code: 1001,
             description: "UserSignedOut",
@@ -307,7 +305,7 @@ describe("journeyActions", () => {
 
       expect(mockRequest.session.journeyActions).toStrictEqual([
         {
-          action: "temp-account-delete-action",
+          action: "confirm-delete",
           success: false,
           error: {
             code: 1001,
@@ -329,9 +327,7 @@ describe("journeyActions", () => {
           email: "test@example.com",
           public_sub: "public-sub-123",
         },
-        journeyActions: [
-          { action: "temp-account-delete-action", startedAt: 500 },
-        ],
+        journeyActions: [{ action: "confirm-delete", startedAt: 500 }],
       } as unknown as typeof mockRequest.session;
       mockGetCommonAuditEventProps.mockReturnValue({
         user: { session_id: "session-123" },
@@ -341,7 +337,7 @@ describe("journeyActions", () => {
 
       await completeJourneyActionUnsuccessfully(
         {
-          action: "temp-account-delete-action",
+          action: "confirm-delete",
           error: {
             code: 1001,
             description: "UserSignedOut",
@@ -359,7 +355,7 @@ describe("journeyActions", () => {
           event_timestamp_ms: 2000,
           event_name: "AMC_ACTION_COMPLETED",
           extensions: expect.objectContaining({
-            account_action: "temp-account-delete-action",
+            account_action: "confirm-delete",
             account_action_overall_success: false,
             account_action_error: "UserSignedOut",
           }),
@@ -408,7 +404,7 @@ describe("journeyActions", () => {
 
     it("should complete all in-progress actions unsuccessfully", async () => {
       mockRequest.session.journeyActions = [
-        { action: "temp-account-delete-action", startedAt: 500 },
+        { action: "confirm-delete", startedAt: 500 },
         { action: "passkey-create", startedAt: 600 },
       ] as FastifySessionObject["journeyActions"];
 
@@ -424,7 +420,7 @@ describe("journeyActions", () => {
 
       expect(mockRequest.session.journeyActions).toStrictEqual([
         {
-          action: "temp-account-delete-action",
+          action: "confirm-delete",
           success: false,
           error: {
             code: 1002,
@@ -451,7 +447,7 @@ describe("journeyActions", () => {
     it("should skip already-completed actions", async () => {
       mockRequest.session.journeyActions = [
         {
-          action: "temp-account-delete-action",
+          action: "confirm-delete",
           success: true,
           details: {},
           startedAt: 500,
@@ -472,7 +468,7 @@ describe("journeyActions", () => {
 
       expect(mockRequest.session.journeyActions).toStrictEqual([
         {
-          action: "temp-account-delete-action",
+          action: "confirm-delete",
           success: true,
           details: {},
           startedAt: 500,
@@ -502,7 +498,7 @@ describe("journeyActions", () => {
           public_sub: "public-sub-123",
         },
         journeyActions: [
-          { action: "temp-account-delete-action", startedAt: 500 },
+          { action: "confirm-delete", startedAt: 500 },
           { action: "passkey-create", startedAt: 600 },
         ],
       } as unknown as typeof mockRequest.session;
@@ -538,7 +534,7 @@ describe("journeyActions", () => {
 
     it("should complete all in-progress actions unsuccessfully with complex error including extras", async () => {
       mockRequest.session.journeyActions = [
-        { action: "temp-account-delete-action", startedAt: 500 },
+        { action: "confirm-delete", startedAt: 500 },
         { action: "passkey-create", startedAt: 600 },
       ] as FastifySessionObject["journeyActions"];
 
@@ -564,7 +560,7 @@ describe("journeyActions", () => {
 
       expect(mockRequest.session.journeyActions).toStrictEqual([
         {
-          action: "temp-account-delete-action",
+          action: "confirm-delete",
           success: false,
           error: {
             code: 1004,

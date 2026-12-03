@@ -25,7 +25,7 @@ describe("completeFailedJourneyHandler", () => {
     vi.clearAllMocks();
     mockRequest = {
       session: {
-        journeyActions: [{ action: "temp-account-delete-action" }],
+        journeyActions: [{ action: "email-otp" }],
       },
       method: "GET",
       log: {
@@ -154,7 +154,7 @@ describe("completeFailedJourneyHandler", () => {
     beforeEach(() => {
       mockRequest = {
         session: {
-          journeyActions: [{ action: "temp-account-delete-action" }],
+          journeyActions: [{ action: "email-otp" }],
         },
         method: "POST",
       } as unknown as Partial<FastifyRequest>;

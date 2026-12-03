@@ -10,6 +10,10 @@ import * as v from "valibot";
 import { Scope } from "../../../../../commons/utils/commonTypes.js";
 import { InternalApiClient } from "../../../../../commons/utils/apiClients/internalApiClient.js";
 import { LockoutType, Source } from "../../../../../commons/utils/constants.js";
+import {
+  completeJourneyActionSuccessfully,
+  startJourneyAction,
+} from "../../utils/journeyActions.js";
 
 const render = async (reply: FastifyReply, options?: object) => {
   assert.ok(reply.render);
@@ -20,9 +24,15 @@ const render = async (reply: FastifyReply, options?: object) => {
 };
 
 export async function enterPasswordGetHandler(
-  _request: FastifyRequest,
+  request: FastifyRequest,
   reply: FastifyReply,
 ) {
+  await startJourneyAction<"verifyPassword">(
+    { action: "verify-password" },
+    request,
+    reply,
+  );
+
   await render(reply);
   return reply;
 }
@@ -96,6 +106,15 @@ export async function enterPasswordPostHandler(
     });
     return reply;
   }
+
+  await completeJourneyActionSuccessfully<"verifyPassword">(
+    {
+      action: "verify-password",
+      details: {},
+    },
+    request,
+    reply,
+  );
 
   reply.journeyStates[Scope.accountDelete].send({
     type: "authenticated",
