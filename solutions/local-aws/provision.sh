@@ -41,6 +41,11 @@ build_images() {
     *) RPM_ARCH="x86_64" ;;
   esac
 
+  if [[ -n "$CI" ]] && docker image inspect account-components-aws-emulator > /dev/null 2>&1; then
+    echo "Skipping Docker build in CI as image already exists"
+    return 0
+  fi
+
   docker build -t account-components-aws-emulator --build-arg RPM_ARCH="$RPM_ARCH" -f "$SCRIPT_DIR/aws-emulator/Dockerfile" "$SCRIPT_DIR"
 
   echo "Finished building Docker images"
