@@ -147,8 +147,16 @@ paths:
                     scope: account-delete
                     success: true
                     actions:
-                      - action: temp-account-delete-action
+                      - action: email-otp
                         timestamp: 1760718467000
+                        success: true
+                        details: {}
+                      - action: verify-password
+                        timestamp: 1760718477000
+                        success: true
+                        details: {}
+                      - action: confirm-delete
+                        timestamp: 1760718487000
                         success: true
                         details: {}
                 successful_journey__passkey_create:
@@ -890,7 +898,9 @@ components:
                   [
                     "testing-journey-action",
                     "passkey-create",
-                    "temp-account-delete-action",
+                    "email-otp",
+                    "verify-password",
+                    "confirm-delete",
                   ]
                 description: The name of the action
               timestamp:

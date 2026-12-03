@@ -4,6 +4,7 @@ import { Scope } from "../../../../../commons/utils/commonTypes.js";
 
 const mockSharedSendOtpHandler = vi.fn();
 const mockStartJourneyAction = vi.fn();
+const mockCompleteJourneyActionSuccessfully = vi.fn();
 const mockGetLockouts = vi.fn();
 
 vi.mock(import("../utils/sharedSendOtpHandler.js"), () => ({
@@ -13,6 +14,7 @@ vi.mock(import("../utils/sharedSendOtpHandler.js"), () => ({
 vi.mock(import("../../utils/journeyActions.js"), async (importOriginal) => ({
   ...(await importOriginal()),
   startJourneyAction: mockStartJourneyAction,
+  completeJourneyActionSuccessfully: mockCompleteJourneyActionSuccessfully,
 }));
 
 // @ts-expect-error
@@ -67,7 +69,7 @@ describe("introduction handlers", () => {
       );
 
       expect(mockStartJourneyAction).toHaveBeenCalledWith(
-        { action: "temp-account-delete-action" },
+        { action: "landing" },
         mockRequest,
         mockReply,
       );
@@ -168,8 +170,11 @@ describe("introduction handlers", () => {
   });
 
   describe("introductionPostHandler", () => {
-    it("should delegate to sharedSendOtpHandler and return its result", async () => {
-      mockSharedSendOtpHandler.mockResolvedValue(mockReply);
+    it("should delegate to sharedSendOtpHandler with a callback and return its result", async () => {
+      mockSharedSendOtpHandler.mockImplementation(
+        (_req: unknown, _reply: unknown, callback: () => Promise<void>) =>
+          callback().then(() => mockReply),
+      );
 
       const result = await introductionPostHandler(
         mockRequest as FastifyRequest,
@@ -177,6 +182,12 @@ describe("introduction handlers", () => {
       );
 
       expect(mockSharedSendOtpHandler).toHaveBeenCalledWith(
+        mockRequest,
+        mockReply,
+        expect.any(Function),
+      );
+      expect(mockCompleteJourneyActionSuccessfully).toHaveBeenCalledWith(
+        { action: "landing", details: {} },
         mockRequest,
         mockReply,
       );

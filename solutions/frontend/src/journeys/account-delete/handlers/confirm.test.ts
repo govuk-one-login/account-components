@@ -4,6 +4,7 @@ import type { FastifyRequest, FastifyReply } from "fastify";
 const mockDeleteAccount = vi.fn();
 const mockGetUserAisStatus = vi.fn();
 const mockCompleteJourney = vi.fn();
+const mockStartJourneyAction = vi.fn();
 const mockCompleteJourneyActionSuccessfully = vi.fn();
 const mockCompleteAllJourneyActionsUnsuccessfully = vi.fn();
 
@@ -39,6 +40,7 @@ vi.mock(import("../../utils/completeJourney.js"), () => ({
 
 vi.mock(import("../../utils/journeyActions.js"), async (importOriginal) => ({
   ...(await importOriginal()),
+  startJourneyAction: mockStartJourneyAction,
   completeJourneyActionSuccessfully: mockCompleteJourneyActionSuccessfully,
   completeAllJourneyActionsUnsuccessfully:
     mockCompleteAllJourneyActionsUnsuccessfully,
@@ -82,6 +84,11 @@ describe("confirm handlers", () => {
         mockReply as FastifyReply,
       );
 
+      expect(mockStartJourneyAction).toHaveBeenCalledWith(
+        { action: "confirm-delete" },
+        mockRequest,
+        mockReply,
+      );
       expect(mockReply.render).toHaveBeenCalledWith(
         "journeys/account-delete/templates/confirm.njk",
         undefined,
@@ -114,7 +121,7 @@ describe("confirm handlers", () => {
     it("should delete account and complete journey when successful", async () => {
       // @ts-expect-error
       mockRequest.session.journeyActions = [
-        { action: "temp-account-delete-action", startedAt: 123456 },
+        { action: "confirm-delete", startedAt: 123456 },
       ];
       mockDeleteAccount.mockResolvedValue({ success: true });
       mockCompleteJourney.mockResolvedValue(mockReply);
@@ -132,7 +139,7 @@ describe("confirm handlers", () => {
       );
       expect(mockCompleteJourneyActionSuccessfully).toHaveBeenCalledWith(
         {
-          action: "temp-account-delete-action",
+          action: "confirm-delete",
           details: {},
         },
         mockRequest,

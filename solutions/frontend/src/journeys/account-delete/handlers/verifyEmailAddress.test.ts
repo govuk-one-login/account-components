@@ -3,6 +3,14 @@ import type { FastifyRequest, FastifyReply } from "fastify";
 import { Scope } from "../../../../../commons/utils/commonTypes.js";
 
 const mockCheckOTP = vi.fn();
+const mockCompleteJourneyActionSuccessfully = vi.fn();
+const mockStartJourneyAction = vi.fn();
+
+vi.mock(import("../../utils/journeyActions.js"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  completeJourneyActionSuccessfully: mockCompleteJourneyActionSuccessfully,
+  startJourneyAction: mockStartJourneyAction,
+}));
 
 // @ts-expect-error
 vi.mock(
@@ -56,6 +64,11 @@ describe("verifyEmailAddress handlers", () => {
         mockReply as FastifyReply,
       );
 
+      expect(mockStartJourneyAction).toHaveBeenCalledWith(
+        { action: "email-otp" },
+        mockRequest,
+        mockReply,
+      );
       expect(mockReply.render).toHaveBeenCalledWith(
         "journeys/account-delete/templates/verifyEmailAddress.njk",
         {
@@ -115,6 +128,11 @@ describe("verifyEmailAddress handlers", () => {
       ).toHaveBeenCalledWith({
         type: "emailVerified",
       });
+      expect(mockCompleteJourneyActionSuccessfully).toHaveBeenCalledWith(
+        { action: "email-otp", details: {} },
+        mockRequest,
+        mockReply,
+      );
       expect(mockReply.redirect).toHaveBeenCalledWith(
         "/reset-delete/enter-password",
       );

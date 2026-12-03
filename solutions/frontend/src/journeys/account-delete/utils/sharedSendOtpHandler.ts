@@ -12,6 +12,7 @@ import {
 export async function sharedSendOtpHandler(
   request: FastifyRequest,
   reply: FastifyReply,
+  preRedirectCallback?: () => Promise<void>,
 ) {
   assert.ok(request.session.claims);
   assert.ok(reply.journeyStates?.[Scope.accountDelete]);
@@ -47,6 +48,10 @@ export async function sharedSendOtpHandler(
     emailAddress: request.session.claims.email,
     otp: response.result.otp,
   });
+
+  if (preRedirectCallback) {
+    await preRedirectCallback();
+  }
 
   reply.redirect(
     paths.journeys["account-delete"].EMAIL_NOT_VERIFIED.verifyEmailAddress.path,
