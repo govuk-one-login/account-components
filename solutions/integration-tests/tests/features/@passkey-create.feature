@@ -4,6 +4,10 @@ Feature: Passkey create
 
   Scenario: Back out of journey (signed out journey)
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I begin a "passkey-create" journey
     Then the page title is prefixed with "Set up a passkey"
 
@@ -33,6 +37,10 @@ Feature: Passkey create
   @failMobile
   Scenario: Abort journey from create screen (signed out journey)
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I begin a "passkey-create" journey
     And I click the "Where will my passkey be saved?" element
     Then the page title is prefixed with "Set up a passkey"
@@ -65,6 +73,10 @@ Feature: Passkey create
   @failMobile
   Scenario: Abort journey from error screen (signed out journey)
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I begin a "passkey-create" journey
     And I have an authenticator with the following options:
     """
@@ -113,6 +125,10 @@ Feature: Passkey create
   @failMobile
   Scenario: Abort journey from create screen (signed in journey)
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I select the option beginning with "Home" in the "Client" select    
     And I begin a "passkey-create" journey
     And I click the "Where will my passkey be saved?" element
@@ -146,6 +162,10 @@ Feature: Passkey create
   @failMobile
   Scenario: Abort journey from error screen (signed in journey)
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I select the option beginning with "Home" in the "Client" select    
     And I begin a "passkey-create" journey
     And I have an authenticator with the following options:
@@ -194,13 +214,19 @@ Feature: Passkey create
   Scenario: Successfully create a passkey
     Given I go to the journey initiator
     And I use a unique user
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I begin a "passkey-create" journey
     And I have an authenticator with the following options:
     """
     hasUserVerification: true
     isUserVerified: true
     hasResidentKey: true
-    """    
+    """
+    And I click the "Where will my passkey be saved?" element
+    And the page looks as expected
     And I click the "Continue" button
     Then the page contains the text "Client callback"
     And the journey outcome matches the object:
@@ -222,6 +248,10 @@ Feature: Passkey create
 
   Scenario: User has maximum number of passkeys
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I select the option beginning with "Maximum number of passkeys" in the "Get passkeys" select    
     And I begin a "passkey-create" journey
     And I have an authenticator with the following options:
@@ -235,6 +265,10 @@ Feature: Passkey create
 
   Scenario: Successfully create a passkey from error screen
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I begin a "passkey-create" journey
     And I have an authenticator with the following options:
     """
@@ -274,6 +308,10 @@ Feature: Passkey create
 
   Scenario: Invalid authenticators
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I begin a "passkey-create" journey
     And I have an authenticator with the following options:
     """
@@ -340,6 +378,10 @@ Feature: Passkey create
 
   Scenario: Valid authenticators
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I begin a "passkey-create" journey
     And I have an authenticator with the following options:
     """
@@ -368,6 +410,10 @@ Feature: Passkey create
 
     Given I have no authenticators
     And I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I begin a "passkey-create" journey
     And I have an authenticator with the following options:
     """
@@ -397,6 +443,10 @@ Feature: Passkey create
 
     Given I have no authenticators
     And I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I begin a "passkey-create" journey
     And I have an authenticator with the following options:
     """
@@ -486,6 +536,10 @@ Feature: Passkey create
   @noJs
   Scenario: JavaScript disabled
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I begin a "passkey-create" journey
     And I have an authenticator with the following options:
     """
@@ -525,6 +579,10 @@ Feature: Passkey create
 
   Scenario: Interventions on account (Blocked)
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I select the option beginning with "Blocked" in the "Get user account intervention status" select
     And I begin a "passkey-create" journey
 
@@ -559,6 +617,10 @@ Feature: Passkey create
 
   Scenario: Interventions on account (Suspended, no user actions required)
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I select the option beginning with "Suspended, no user actions required" in the "Get user account intervention status" select
     And I begin a "passkey-create" journey
 
@@ -593,6 +655,10 @@ Feature: Passkey create
 
   Scenario: Interventions on account (Suspended, reset password required)
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I select the option beginning with "Suspended, reset password required" in the "Get user account intervention status" select
     And I begin a "passkey-create" journey
 
@@ -627,6 +693,10 @@ Feature: Passkey create
 
   Scenario: Interventions on account (Suspended, reprove identity required)
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I select the option beginning with "Suspended, reprove identity required" in the "Get user account intervention status" select
     And I begin a "passkey-create" journey
 
@@ -661,6 +731,10 @@ Feature: Passkey create
 
   Scenario: Interventions on account (Suspended, reset password and reprove identity required)
     Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: control
+      """
     And I select the option beginning with "Suspended, reset password and reprove identity required" in the "Get user account intervention status" select
     And I begin a "passkey-create" journey
 
@@ -692,3 +766,97 @@ Feature: Passkey create
       "success": false
     }    
     """
+
+  Scenario: Variant A - Successfully create a passkey
+    Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: variantA
+      """
+    And I begin a "passkey-create" journey
+    And I have an authenticator with the following options:
+    """
+    hasUserVerification: true
+    isUserVerified: true
+    hasResidentKey: true
+    """
+    And the page looks as expected
+    And I click the "Set up a passkey" button
+    Then the page contains the text "Client callback"
+    And the journey outcome matches the object:
+    """
+    {
+      "actions": [{
+        "action": "passkey-create",      
+        "success": true
+      }],
+      "email": "testuser@test.null.local",
+      "scope": "passkey-create",
+      "sub": "urn:fdc:gov.uk:default",
+      "success": true
+    }    
+    """
+    And the page contains the text '"aaguid": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"'
+
+  Scenario: Variant B - Successfully create a passkey
+    Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: variantB
+      """
+    And I begin a "passkey-create" journey
+    And I have an authenticator with the following options:
+    """
+    hasUserVerification: true
+    isUserVerified: true
+    hasResidentKey: true
+    """
+    And the page looks as expected
+    And I click the "Set up a passkey" button
+    Then the page contains the text "Client callback"
+    And the journey outcome matches the object:
+    """
+    {
+      "actions": [{
+        "action": "passkey-create",      
+        "success": true
+      }],
+      "email": "testuser@test.null.local",
+      "scope": "passkey-create",
+      "sub": "urn:fdc:gov.uk:default",
+      "success": true
+    }    
+    """
+    And the page contains the text '"aaguid": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"'
+
+  Scenario: Variant C - Successfully create a passkey
+    Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: variantC
+      """
+    And I begin a "passkey-create" journey
+    And I have an authenticator with the following options:
+    """
+    hasUserVerification: true
+    isUserVerified: true
+    hasResidentKey: true
+    """
+    And I click the "Where will my passkey be saved?" element
+    And the page looks as expected
+    And I click the "Continue" button
+    Then the page contains the text "Client callback"
+    And the journey outcome matches the object:
+    """
+    {
+      "actions": [{
+        "action": "passkey-create",      
+        "success": true
+      }],
+      "email": "testuser@test.null.local",
+      "scope": "passkey-create",
+      "sub": "urn:fdc:gov.uk:default",
+      "success": true
+    }    
+    """
+    And the page contains the text '"aaguid": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"'

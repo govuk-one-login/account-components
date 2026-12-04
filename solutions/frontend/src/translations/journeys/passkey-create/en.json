@@ -1,14 +1,38 @@
 {
   "create": {
-    "pageTitle_signedOut": "Set up a passkey",
+    "pageTitle_signedOut": {
+      "control": "Set up a passkey",
+      "variantA": "Follow the instructions on your device",
+      "variantB": "Your device will tell you what to do",
+      "variantC": "Set up a passkey"
+    },
     "pageTitle_signedIn": "Set up a passkey",
 
-    "heading_signedOut": "Set up a passkey",
+    "heading_signedOut": {
+      "control": "Set up a passkey",
+      "variantA": "Follow the instructions on your device",
+      "variantB": "Your device will tell you what to do",
+      "variantC": "Set up a passkey"
+    },
     "heading_signedIn": "Set up a passkey",
 
-    "paragraphs_signedOut": [
-      "You’ll be asked to scan your face or fingerprint, or enter your device passcode, PIN or pattern."
-    ],
+    "paragraphs_signedOut": {
+      "control": [
+        "You’ll be asked to scan your face or fingerprint, or enter your device passcode, PIN or pattern."
+      ],
+      "variantA": [
+        "Your passkey will be saved privately to your device or cloud account - such as your password manager.",
+        "Your biometric data won’t be shared with GOV.UK One Login."
+      ],
+      "variantB": [
+        "Your passkey will be saved privately to your device or cloud account - such as your password manager.",
+        "Your biometric data won’t be shared with GOV.UK One Login."
+      ],
+      "variantC": [
+        "Your device will tell you what to do. It only takes a few seconds.",
+        "Passkeys help to protect you from phishing and scams."
+      ]
+    },
     "paragraphs_signedIn": [
       "A passkey lets you sign in faster, without needing your GOV.UK One Login password.",
       "For example, using your face, fingerprint or device passcode.",
@@ -29,10 +53,20 @@
       "Your biometric data won’t be shared with GOV.UK One Login or any services that you access with it."
     ],
 
-    "buttonLabel_signedOut": "Continue",
+    "buttonLabel_signedOut": {
+      "control": "Continue",
+      "variantA": "Set up a passkey",
+      "variantB": "Set up a passkey",
+      "variantC": "Continue"
+    },
     "buttonLabel_signedIn": "Set up a passkey",
 
-    "skipLinkText_signedOut": "Skip for now",
+    "skipLinkText_signedOut": {
+      "control": "Skip for now",
+      "variantA": "Continue without a passkey",
+      "variantB": "Skip for now",
+      "variantC": "Skip for now"
+    },
     "skipLinkText_signedIn": "Cancel and go back",
 
     "error": {

@@ -118,6 +118,16 @@ const getStringsSuffix = (reply: FastifyReply) => {
   return reply.client?.consider_user_logged_in ? "_signedIn" : "_signedOut";
 };
 
+const getStringsVariant = (request: FastifyRequest, reply: FastifyReply) => {
+  if (reply.client?.consider_user_logged_in) {
+    return "";
+  }
+
+  const variant =
+    request.session.splitTestBucketAssignments?.passkeyCreateContent;
+  return variant ? "." + variant : "";
+};
+
 const render = async (
   request: FastifyRequest,
   reply: FastifyReply,
@@ -131,6 +141,7 @@ const render = async (
   },
 ) => {
   const stringsSuffix = getStringsSuffix(reply);
+  const stringsVariant = getStringsVariant(request, reply);
 
   assert.ok(request.session.claims);
   assert.ok(request.session.claims.account_data_api_access_token);
@@ -187,6 +198,7 @@ const render = async (
     ...options,
     registrationOptions: JSON.stringify(registrationOptions),
     stringsSuffix,
+    stringsVariant,
     formAction:
       paths.journeys["passkey-create"].NOT_CREATED.cannotSetUpPasskey.path,
   });
