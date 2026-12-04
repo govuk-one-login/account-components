@@ -18,10 +18,10 @@
   {% endif %}
   {% set submitButtonLabel = ['journey:create.error.buttonLabel', stringsSuffix] | join | translate %}      
 {% else %}  
-  {% set pageTitleName = ['journey:create.pageTitle', stringsSuffix] | join | translate %}
+  {% set pageTitleName = ['journey:create.pageTitle', stringsSuffix, stringsVariant] | join | translate %}
   {% set englishPageTitleName = ['journey:create.pageTitle', stringsSuffix] | join | getFixedT_en %}
-  {% set heading = ['journey:create.heading', stringsSuffix] | join | translate %}  
-  {% set submitButtonLabel = ['journey:create.buttonLabel', stringsSuffix] | join | translate %}    
+  {% set heading = ['journey:create.heading', stringsSuffix, stringsVariant] | join | translate %}
+  {% set submitButtonLabel = ['journey:create.buttonLabel', stringsSuffix, stringsVariant] | join | translate %}    
 {% endif %}
 
 {% if not showErrorUi and not reply.client.consider_user_logged_in %} 
@@ -32,7 +32,7 @@
   <h1 class="govuk-heading-l">{{ heading }}</h1>
 
   {% if not showErrorUi %} 
-    {% set paragraphs = ['journey:create.paragraphs', stringsSuffix] | join | translate({ returnObjects: true }) %}
+    {% set paragraphs = ['journey:create.paragraphs', stringsSuffix, stringsVariant] | join | translate({ returnObjects: true }) %}
     {% for paragraph in paragraphs %}
       <p class="govuk-body">{{ paragraph }}</p>
     {% endfor %}
@@ -44,6 +44,8 @@
       }) }}
     {% endif %}
 
+    {% if globals.splitTestBucketAssignments.passkeyCreateContent === "control" or
+      globals.splitTestBucketAssignments.passkeyCreateContent === "variantC" %} 
     {% set detailsHtml %}
       {% set paragraphs = ['journey:create.detailsParagraphs', stringsSuffix] | join | translate({ returnObjects: true }) %}
       {% for paragraph in paragraphs %}
@@ -55,6 +57,7 @@
       summaryText: ['journey:create.detailsTitle', stringsSuffix] | join | translate,
       html: detailsHtml
     }) }}
+    {% endif %}
   {% endif %}
 
   {% if showErrorUi and showAlreadyHasPasskeyErrorUI %} 
@@ -109,7 +112,7 @@
 
   {% if not showErrorUi %} 
     {% set skipUrl = globals.buildCompleteFailedJourneyUri(globals.simpleUnsuccessfulJourneyActionErrors.userAbortedJourney) %}
-    <p class="govuk-body"><a href="{{ skipUrl }}" class="govuk-link govuk-link--no-visited-state">{{ ['journey:create.skipLinkText', stringsSuffix] | join | translate }}</a></p>  
+    <p class="govuk-body"><a href="{{ skipUrl }}" class="govuk-link govuk-link--no-visited-state">{{ ['journey:create.skipLinkText', stringsSuffix, stringsVariant] | join | translate }}</a></p>  
   {% endif %} 
 {% endblock %}
 

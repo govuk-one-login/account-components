@@ -1,14 +1,38 @@
 {
   "create": {
-    "pageTitle_signedOut": "Sefydlu allwedd mynediad",
+    "pageTitle_signedOut": {
+      "control": "Sefydlu allwedd mynediad",
+      "variantA": "Dilynwch y cyfarwyddiadau ar eich dyfais",
+      "variantB": "Bydd eich dyfais yn dweud wrthych beth i'w wneud",
+      "variantC": "Sefydlu allwedd mynediad"
+    },
     "pageTitle_signedIn": "Sefydlu allwedd mynediad",
 
-    "heading_signedOut": "Sefydlu allwedd mynediad",
+    "heading_signedOut": {
+      "control": "Sefydlu allwedd mynediad",
+      "variantA": "Dilynwch y cyfarwyddiadau ar eich dyfais",
+      "variantB": "Bydd eich dyfais yn dweud wrthych beth i'w wneud",
+      "variantC": "Sefydlu allwedd mynediad"
+    },
     "heading_signedIn": "Sefydlu allwedd mynediad",
 
-    "paragraphs_signedOut": [
-      "Gofynnir i chi sganio'ch wyneb neu'ch olion bysedd, neu roi cod mynediad, PIN neu batrwm eich dyfais."
-    ],
+    "paragraphs_signedOut": {
+      "control": [
+        "Gofynnir i chi sganio'ch wyneb neu'ch olion bysedd, neu roi cod mynediad, PIN neu batrwm eich dyfais."
+      ],
+      "variantA": [
+        "Bydd eich allwedd mynediad yn cael ei arbed yn breifat i'ch dyfais neu'ch cyfrif cwmwl - fel eich rheolwr cyfrinair.",
+        "Ni fydd eich data biometrig yn cael ei rannu gyda GOV.UK One Login."
+      ],
+      "variantB": [
+        "Bydd eich allwedd mynediad yn cael ei arbed yn breifat i'ch dyfais neu'ch cyfrif cwmwl - fel eich rheolwr cyfrinair.",
+        "Ni fydd eich data biometrig yn cael ei rannu gyda GOV.UK One Login."
+      ],
+      "variantC": [
+        "Bydd eich dyfais yn dweud wrthych beth i'w wneud. Dim ond ychydig eiliadau y mae'n ei gymryd.",
+        "Mae allweddi mynediad yn helpu i'ch diogelu rhag gwe-rwydo a sgamiau."
+      ]
+    },
     "paragraphs_signedIn": [
       "Mae allwedd mynediad yn caniatáu i chi fewngofnodi yn gyflymach, heb fod angen eich cyfrinair GOV.UK One Login.",
       "Er enghraifft, gan ddefnyddio'ch wyneb, olion bysedd neu god mynediad dyfais.",
@@ -29,10 +53,20 @@
       "Ni fydd eich data biometrig yn cael ei rannu gyda GOV.UK One Login nac unrhyw wasanaethau rydych yn eu cyrchu gydag ef."
     ],
 
-    "buttonLabel_signedOut": "Parhau",
+    "buttonLabel_signedOut": {
+      "control": "Parhau",
+      "variantA": "Sefydlu allwedd mynediad",
+      "variantB": "Sefydlu allwedd mynediad",
+      "variantC": "Parhau"
+    },
     "buttonLabel_signedIn": "Sefydlu allwedd mynediad",
 
-    "skipLinkText_signedOut": "Osgoi am y tro",
+    "skipLinkText_signedOut": {
+      "control": "Osgoi am y trod",
+      "variantA": "Parhau heb allwedd mynediad",
+      "variantB": "Osgoi am y trod",
+      "variantC": "Osgoi am y trod"
+    },
     "skipLinkText_signedIn": "Canslo a mynd yn ôl",
 
     "error": {
