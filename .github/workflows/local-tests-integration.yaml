@@ -171,20 +171,20 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # - name: Build AWS emulator Docker image
-      #   # zizmor flags this as a cache poisoning risk because it sees setup-node (which caches npm dependencies)
-      #   # followed by docker/build-push-action (which it assumes publishes artifacts). However, load: true only
-      #   # loads the image into the local Docker daemon for use by subsequent steps in this job - it does not push
-      #   # to any registry. There are no published artifacts in this workflow that could be poisoned.
-      #   uses: docker/build-push-action@701ce7f32c417b7cd6138a18eb2da89f834fa296 # zizmor: ignore[cache-poisoning]
-      #   with:
-      #     context: solutions/local-aws
-      #     file: solutions/local-aws/aws-emulator/Dockerfile
-      #     load: true
-      #     tags: account-components-aws-emulator
-      #     build-args: RPM_ARCH=x86_64
-      #     cache-from: type=gha
-      #     cache-to: type=gha,mode=max
+      - name: Build AWS emulator Docker image
+        # zizmor flags this as a cache poisoning risk because it sees setup-node (which caches npm dependencies)
+        # followed by docker/build-push-action (which it assumes publishes artifacts). However, load: true only
+        # loads the image into the local Docker daemon for use by subsequent steps in this job - it does not push
+        # to any registry. There are no published artifacts in this workflow that could be poisoned.
+        uses: docker/build-push-action@701ce7f32c417b7cd6138a18eb2da89f834fa296 # zizmor: ignore[cache-poisoning]
+        with:
+          context: solutions/local-aws
+          file: solutions/local-aws/aws-emulator/Dockerfile
+          load: true
+          tags: account-components-aws-emulator
+          build-args: RPM_ARCH=x86_64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Run integration tests
         run: |
