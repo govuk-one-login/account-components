@@ -65,7 +65,7 @@ Then("I receive an email containing an OTP", async ({ scenarioData }) => {
         },
       },
       notifyRequestParams: {
-        templateId: "TODO",
+        templateId: "734eae9d-c131-4086-9ad6-c8e47f7579bf",
         personalisation: {
           otp,
         },
