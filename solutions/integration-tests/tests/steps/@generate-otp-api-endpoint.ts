@@ -189,11 +189,48 @@ When(
 
     await $test.step("Wait for OTPs GSI and lockouts GSI to update", () =>
       Promise.all([
-        dbItemExists(
-          queryOTPs(publicSubjectId),
-          (item) =>
-            v.safeParse(v.object({ id: v.literal(thirdOtpId) }), item).success,
-        ),
+        dbItemExists(queryOTPs(publicSubjectId), (item) => {
+          assert.ok(thirdOtpLockout);
+          return v.safeParse(
+            v.object({
+              id: v.literal(firstOtpId),
+              lockouts: v.tuple([
+                v.object({
+                  id: v.literal(thirdOtpLockout.id),
+                }),
+              ]),
+            }),
+            item,
+          ).success;
+        }),
+        dbItemExists(queryOTPs(publicSubjectId), (item) => {
+          assert.ok(thirdOtpLockout);
+          return v.safeParse(
+            v.object({
+              id: v.literal(secondOtpId),
+              lockouts: v.tuple([
+                v.object({
+                  id: v.literal(thirdOtpLockout.id),
+                }),
+              ]),
+            }),
+            item,
+          ).success;
+        }),
+        dbItemExists(queryOTPs(publicSubjectId), (item) => {
+          assert.ok(thirdOtpLockout);
+          return v.safeParse(
+            v.object({
+              id: v.literal(thirdOtpId),
+              lockouts: v.tuple([
+                v.object({
+                  id: v.literal(thirdOtpLockout.id),
+                }),
+              ]),
+            }),
+            item,
+          ).success;
+        }),
         dbItemExists(queryLockouts(publicSubjectId), (item) => {
           assert.ok(thirdOtpLockout);
           return v.safeParse(
@@ -332,12 +369,20 @@ When(
 
     await $test.step("Wait for OTPs GSI and lockouts GSI to update", () =>
       Promise.all([
-        dbItemExists(
-          queryOTPs(publicSubjectId),
-          (item) =>
-            v.safeParse(v.object({ id: v.literal(seventhOtpId) }), item)
-              .success,
-        ),
+        dbItemExists(queryOTPs(publicSubjectId), (item) => {
+          assert.ok(seventhOtpLockout);
+          return v.safeParse(
+            v.object({
+              id: v.literal(seventhOtpId),
+              lockouts: v.tuple([
+                v.object({
+                  id: v.literal(seventhOtpLockout.id),
+                }),
+              ]),
+            }),
+            item,
+          ).success;
+        }),
         dbItemExists(queryLockouts(publicSubjectId), (item) => {
           assert.ok(seventhOtpLockout);
           return v.safeParse(

@@ -201,14 +201,34 @@ When(
       "Wait for password checks GSI and lockouts GSI to update",
       () =>
         Promise.all([
-          dbItemExists(
-            queryPasswordChecks(publicSubjectId),
-            (item) =>
-              v.safeParse(
-                v.object({ id: v.literal(secondPasswordCheckId) }),
-                item,
-              ).success,
-          ),
+          dbItemExists(queryPasswordChecks(publicSubjectId), (item) => {
+            assert.ok(secondPasswordCheckLockout);
+            return v.safeParse(
+              v.object({
+                id: v.literal(firstPasswordCheckId),
+                lockouts: v.tuple([
+                  v.object({
+                    id: v.literal(secondPasswordCheckLockout.id),
+                  }),
+                ]),
+              }),
+              item,
+            ).success;
+          }),
+          dbItemExists(queryPasswordChecks(publicSubjectId), (item) => {
+            assert.ok(secondPasswordCheckLockout);
+            return v.safeParse(
+              v.object({
+                id: v.literal(secondPasswordCheckId),
+                lockouts: v.tuple([
+                  v.object({
+                    id: v.literal(secondPasswordCheckLockout.id),
+                  }),
+                ]),
+              }),
+              item,
+            ).success;
+          }),
           dbItemExists(queryLockouts(publicSubjectId), (item) => {
             assert.ok(secondPasswordCheckLockout);
             return v.safeParse(
