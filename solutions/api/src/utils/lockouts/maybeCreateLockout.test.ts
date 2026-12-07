@@ -500,6 +500,17 @@ describe("maybeCreateLockout", () => {
   });
 
   describe("waitForItemWithId", () => {
+    it("returns items immediately when waitForItemWithId is undefined", async () => {
+      mockQuery
+        .mockResolvedValueOnce({ Items: [], LastEvaluatedKey: undefined })
+        .mockResolvedValueOnce({ Items: [], LastEvaluatedKey: undefined });
+
+      const result = await maybeCreateLockout(baseInput);
+
+      expect(mockQuery).toHaveBeenCalledTimes(1);
+      expect(result).toBeUndefined();
+    });
+
     it("proceeds immediately when the item is present on the first query", async () => {
       const items = [
         makeItem({ id: "wait-id" }),
@@ -511,10 +522,12 @@ describe("maybeCreateLockout", () => {
         LastEvaluatedKey: undefined,
       });
 
-      const result = await maybeCreateLockout({
+      const promise = maybeCreateLockout({
         ...baseInput,
         waitForItemWithId: "wait-id",
       });
+      await vi.runAllTimersAsync();
+      const result = await promise;
 
       expect(result).toBeDefined();
     });

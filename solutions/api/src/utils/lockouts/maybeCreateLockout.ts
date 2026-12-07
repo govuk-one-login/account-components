@@ -58,7 +58,7 @@ const queryAllItems = async ({
   return items;
 };
 
-const waitForItem = async ({
+const getAllItems = async ({
   tableName,
   publicSubjectIdGsiName,
   publicSubjectId,
@@ -69,7 +69,7 @@ const waitForItem = async ({
   publicSubjectIdGsiName: string;
   publicSubjectId: string;
   source: Source;
-  waitForItemWithId: string;
+  waitForItemWithId?: string | undefined;
 }) => {
   const deadline = Date.now() + 5000;
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -81,6 +81,7 @@ const waitForItem = async ({
       source,
     });
     if (
+      waitForItemWithId === undefined ||
       items.some(
         (item) =>
           v.safeParse(
@@ -90,10 +91,14 @@ const waitForItem = async ({
             item,
           ).success,
       )
-    )
-      break;
-    if (Date.now() >= deadline)
+    ) {
+      return items;
+    }
+
+    if (Date.now() >= deadline) {
       throw new Error(`Timed out waiting for item ${waitForItemWithId}`);
+    }
+
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
 };
@@ -179,21 +184,12 @@ export const maybeCreateLockout = async <ItemSchema extends ItemSchemaBase>({
 }) => {
   const now = Date.now();
 
-  if (waitForItemWithId !== undefined) {
-    await waitForItem({
-      tableName,
-      publicSubjectIdGsiName,
-      publicSubjectId,
-      source,
-      waitForItemWithId,
-    });
-  }
-
-  const allItems = await queryAllItems({
+  const allItems = await getAllItems({
     tableName,
     publicSubjectIdGsiName,
     publicSubjectId,
     source,
+    waitForItemWithId,
   });
 
   if (allItems.length < itemCountForLockout) return;
