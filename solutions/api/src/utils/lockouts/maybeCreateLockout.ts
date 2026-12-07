@@ -58,6 +58,46 @@ const queryAllItems = async ({
   return items;
 };
 
+const waitForItem = async ({
+  tableName,
+  publicSubjectIdGsiName,
+  publicSubjectId,
+  source,
+  waitForItemWithId,
+}: {
+  tableName: string;
+  publicSubjectIdGsiName: string;
+  publicSubjectId: string;
+  source: Source;
+  waitForItemWithId: string;
+}) => {
+  const deadline = Date.now() + 5000;
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  while (true) {
+    const items = await queryAllItems({
+      tableName,
+      publicSubjectIdGsiName,
+      publicSubjectId,
+      source,
+    });
+    if (
+      items.some(
+        (item) =>
+          v.safeParse(
+            v.object({
+              id: v.literal(waitForItemWithId),
+            }),
+            item,
+          ).success,
+      )
+    )
+      break;
+    if (Date.now() >= deadline)
+      throw new Error(`Timed out waiting for item ${waitForItemWithId}`);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+};
+
 const getLockoutContributingItems = <ItemSchema extends ItemSchemaBase>({
   mode,
   validatedItems,
@@ -118,6 +158,7 @@ export const maybeCreateLockout = async <ItemSchema extends ItemSchemaBase>({
   publicSubjectIdGsiName,
   itemSchema,
   itemShouldContributeToLockout,
+  waitForItemWithId,
   itemCountForLockout = 6,
   window = 10800000,
   duration = 900000,
@@ -130,12 +171,23 @@ export const maybeCreateLockout = async <ItemSchema extends ItemSchemaBase>({
   publicSubjectIdGsiName: string;
   itemSchema: ItemSchema;
   itemShouldContributeToLockout: ItemShouldContributeToLockout<ItemSchema>;
+  waitForItemWithId?: string | undefined;
   itemCountForLockout?: number | undefined;
   window?: number | undefined;
   duration?: number | undefined;
   mode?: Mode;
 }) => {
   const now = Date.now();
+
+  if (waitForItemWithId !== undefined) {
+    await waitForItem({
+      tableName,
+      publicSubjectIdGsiName,
+      publicSubjectId,
+      source,
+      waitForItemWithId,
+    });
+  }
 
   const allItems = await queryAllItems({
     tableName,

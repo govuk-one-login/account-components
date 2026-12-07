@@ -499,6 +499,60 @@ describe("maybeCreateLockout", () => {
     });
   });
 
+  describe("waitForItemWithId", () => {
+    it("proceeds immediately when the item is present on the first query", async () => {
+      const items = [
+        makeItem({ id: "wait-id" }),
+        makeItem({ id: "2" }),
+        makeItem({ id: "3" }),
+      ];
+      mockQuery.mockResolvedValue({
+        Items: items,
+        LastEvaluatedKey: undefined,
+      });
+
+      const result = await maybeCreateLockout({
+        ...baseInput,
+        waitForItemWithId: "wait-id",
+      });
+
+      expect(result).toBeDefined();
+    });
+
+    it("retries until the item appears", async () => {
+      const items = [
+        makeItem({ id: "wait-id" }),
+        makeItem({ id: "2" }),
+        makeItem({ id: "3" }),
+      ];
+      mockQuery
+        .mockResolvedValueOnce({ Items: [], LastEvaluatedKey: undefined })
+        .mockResolvedValueOnce({ Items: [], LastEvaluatedKey: undefined })
+        .mockResolvedValue({ Items: items, LastEvaluatedKey: undefined });
+
+      const promise = maybeCreateLockout({
+        ...baseInput,
+        waitForItemWithId: "wait-id",
+      });
+      await vi.runAllTimersAsync();
+      const result = await promise;
+
+      expect(result).toBeDefined();
+      expect(mockQuery.mock.calls.length).toBeGreaterThanOrEqual(3);
+    });
+
+    it("throws when the deadline is exceeded without finding the item", async () => {
+      mockQuery.mockImplementation(() => {
+        vi.setSystemTime(Date.now() + 5001);
+        return Promise.resolve({ Items: [], LastEvaluatedKey: undefined });
+      });
+
+      await expect(
+        maybeCreateLockout({ ...baseInput, waitForItemWithId: "wait-id" }),
+      ).rejects.toThrow("Timed out waiting for item wait-id");
+    });
+  });
+
   describe("lockout creation", () => {
     it("writes the lockout to the lockouts table", async () => {
       const items = [

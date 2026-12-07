@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { LockoutType, Source } from "./constants.js";
 
 export const databaseItemWithLockouts = v.object({
+  id: v.string(),
   publicSubjectId: v.string(),
   source: v.enum(Source),
   createdAt: v.number(),
@@ -16,7 +17,6 @@ export const databaseItemWithLockouts = v.object({
 });
 
 export const otpsDatabaseItem = v.looseObject({
-  id: v.string(),
   expiresAt: v.number(),
   otp: v.string(),
   used: v.boolean(),
@@ -25,14 +25,12 @@ export const otpsDatabaseItem = v.looseObject({
 });
 
 export const otpChecksDatabaseItem = v.looseObject({
-  id: v.string(),
   successful: v.boolean(),
   keepUntil: v.number(),
   ...databaseItemWithLockouts.entries,
 });
 
 export const passwordChecksDatabaseItem = v.looseObject({
-  id: v.string(),
   successful: v.boolean(),
   keepUntil: v.number(),
   ...databaseItemWithLockouts.entries,
