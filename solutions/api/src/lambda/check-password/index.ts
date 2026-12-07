@@ -145,6 +145,7 @@ export const handler = normalizeAPIGatewayProxyEventHandlerWrapper(
           itemCountForLockout: body.output.maxAllowedBeforeLockout?.count,
           window: body.output.maxAllowedBeforeLockout?.window,
           duration: body.output.lockoutDuration,
+          waitForItemWithId: passwordCheckItem.id,
         });
 
         return {
