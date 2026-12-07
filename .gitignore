@@ -16,7 +16,6 @@ solutions/frontend/dist
 solutions/stubs/dist
 
 solutions/infra/.terraform
-solutions/infra/.terraform.lock.hcl
 
 solutions/integration-tests/test-results/
 solutions/integration-tests/playwright-report/
