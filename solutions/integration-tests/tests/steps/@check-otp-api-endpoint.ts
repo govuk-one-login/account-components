@@ -258,12 +258,34 @@ When(
 
     await $test.step("Wait for OTP checks GSI and lockouts GSI to update", () =>
       Promise.all([
-        dbItemExists(
-          queryOTPChecks(publicSubjectId),
-          (item) =>
-            v.safeParse(v.object({ id: v.literal(thirdOtpCheckId) }), item)
-              .success,
-        ),
+        dbItemExists(queryOTPChecks(publicSubjectId), (item) => {
+          assert.ok(thirdOtpCheckLockout);
+          return v.safeParse(
+            v.object({
+              id: v.literal(secondOtpCheckId),
+              lockouts: v.tuple([
+                v.object({
+                  id: v.literal(thirdOtpCheckLockout.id),
+                }),
+              ]),
+            }),
+            item,
+          ).success;
+        }),
+        dbItemExists(queryOTPChecks(publicSubjectId), (item) => {
+          assert.ok(thirdOtpCheckLockout);
+          return v.safeParse(
+            v.object({
+              id: v.literal(thirdOtpCheckId),
+              lockouts: v.tuple([
+                v.object({
+                  id: v.literal(thirdOtpCheckLockout.id),
+                }),
+              ]),
+            }),
+            item,
+          ).success;
+        }),
         dbItemExists(queryLockouts(publicSubjectId), (item) => {
           assert.ok(thirdOtpCheckLockout);
           return v.safeParse(
