@@ -64,14 +64,16 @@ const getAllItems = async ({
   publicSubjectId,
   source,
   waitForItemWithId,
+  now,
 }: {
   tableName: string;
   publicSubjectIdGsiName: string;
   publicSubjectId: string;
   source: Source;
   waitForItemWithId?: string | undefined;
+  now: number;
 }) => {
-  const deadline = Date.now() + 5000;
+  const deadline = now + 5000;
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   while (true) {
     const items = await queryAllItems({
@@ -190,6 +192,7 @@ export const maybeCreateLockout = async <ItemSchema extends ItemSchemaBase>({
     publicSubjectId,
     source,
     waitForItemWithId,
+    now,
   });
 
   if (allItems.length < itemCountForLockout) return;
