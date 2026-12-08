@@ -416,6 +416,7 @@ describe("generate-otp handler", () => {
           itemCountForLockout: 3,
           window: 600,
           duration: 1800,
+          waitForItemWithId: expect.any(String),
         }),
       );
     });
@@ -428,6 +429,7 @@ describe("generate-otp handler", () => {
           itemCountForLockout: undefined,
           window: undefined,
           duration: undefined,
+          waitForItemWithId: expect.any(String),
         }),
       );
     });

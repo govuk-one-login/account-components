@@ -84,7 +84,7 @@ Mappings:
         {
           "CREATE_PASSKEY_WITH_DISPLAY_NAME": "fb385d74-ac28-466d-8695-3d8a732a4cf8",
           "CREATE_PASSKEY_WITHOUT_DISPLAY_NAME": "d20ccbec-3eac-4669-993c-d3f892ecc0f6",
-          "CONFIRM_YOUR_EMAIL": "TODO"
+          "CONFIRM_YOUR_EMAIL": "734eae9d-c131-4086-9ad6-c8e47f7579bf"
         }
       notificationsVisibilityTimeout: 120
       notificationsMaxReceiveCount: 5
@@ -124,7 +124,7 @@ Mappings:
         {
           "CREATE_PASSKEY_WITH_DISPLAY_NAME": "fb385d74-ac28-466d-8695-3d8a732a4cf8",
           "CREATE_PASSKEY_WITHOUT_DISPLAY_NAME": "d20ccbec-3eac-4669-993c-d3f892ecc0f6",
-          "CONFIRM_YOUR_EMAIL": "TODO"
+          "CONFIRM_YOUR_EMAIL": "734eae9d-c131-4086-9ad6-c8e47f7579bf"
         }
       notificationsVisibilityTimeout: 120
       notificationsMaxReceiveCount: 5
@@ -141,6 +141,7 @@ Mappings:
       apiAllowedVpceIds:
         - "vpce-0c9ce65be09f99db7" # di-account-staging
         - "vpce-07078f5f005fe5efc" # di-authentication-staging
+        - "vpce-0aab67b5e9cd2577f" # di-authentication-staging-spoke-vpc
       LambdaLogLevel: INFO
       UseCanary: true
       frontendUrl: https://manage.staging.account.gov.uk
@@ -166,7 +167,7 @@ Mappings:
         {
           "CREATE_PASSKEY_WITH_DISPLAY_NAME": "aa8697b6-23e6-4317-9aff-5a274142e7f2",
           "CREATE_PASSKEY_WITHOUT_DISPLAY_NAME": "369a29fd-1e7b-4c1f-bd92-a08a51c99b2e",
-          "CONFIRM_YOUR_EMAIL": "TODO"
+          "CONFIRM_YOUR_EMAIL": "96e876ee-453c-4611-9d43-bcfd5e90f4b0"
         }
       notificationsVisibilityTimeout: 120
       notificationsMaxReceiveCount: 5
@@ -183,6 +184,7 @@ Mappings:
       apiAllowedVpceIds:
         - "vpce-0e594accb3d775457" # di-account-integration
         - "vpce-0df10df14d851e1c9" # di-authentication-integration
+        - "vpce-0e144f15d852fc3f8" # di-authentication-integration-spoke-vpc
       LambdaLogLevel: INFO
       UseCanary: true
       frontendUrl: https://manage.integration.account.gov.uk
@@ -208,7 +210,7 @@ Mappings:
         {
           "CREATE_PASSKEY_WITH_DISPLAY_NAME": "aa8697b6-23e6-4317-9aff-5a274142e7f2",
           "CREATE_PASSKEY_WITHOUT_DISPLAY_NAME": "369a29fd-1e7b-4c1f-bd92-a08a51c99b2e",
-          "CONFIRM_YOUR_EMAIL": "TODO"
+          "CONFIRM_YOUR_EMAIL": "96e876ee-453c-4611-9d43-bcfd5e90f4b0"
         }
       notificationsVisibilityTimeout: 300
       notificationsMaxReceiveCount: 36
@@ -225,6 +227,7 @@ Mappings:
       apiAllowedVpceIds:
         - "vpce-0d7972874707185a0" # di-account-production
         - "vpce-0db136878c87bf2d0" # di-authentication-production
+        - "vpce-00404668c833acab8" # di-authentication-production-spoke-vpc
       LambdaLogLevel: INFO
       UseCanary: true
       frontendUrl: https://manage.account.gov.uk
@@ -250,7 +253,7 @@ Mappings:
         {
           "CREATE_PASSKEY_WITH_DISPLAY_NAME": "07fc5ed8-4775-4f03-b6cf-08a273458849",
           "CREATE_PASSKEY_WITHOUT_DISPLAY_NAME": "b6cec4ce-a23e-4132-87d8-952697c58851",
-          "CONFIRM_YOUR_EMAIL": "TODO"
+          "CONFIRM_YOUR_EMAIL": "c2ddcf83-7e0b-42b2-a399-dae9a1753448"
         }
       notificationsVisibilityTimeout: 300
       notificationsMaxReceiveCount: 36
