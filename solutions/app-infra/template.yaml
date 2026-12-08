@@ -1186,7 +1186,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Timeout: 15
-      MemorySize: 128
+      MemorySize: 256
       LoggingConfig:
         LogGroup: !Ref NotificationsServiceLambdaLogGroup
       Events:
