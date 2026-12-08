@@ -478,7 +478,7 @@ describe("verifyJwt", () => {
     expect(mockGetSafeValibotIssues).toHaveBeenCalledWith(
       expect.arrayContaining([expect.objectContaining({ kind: "schema" })]),
     );
-    expect(vi.mocked(logger.warn)).toHaveBeenCalledWith(
+    expect(vi.mocked(logger.error)).toHaveBeenCalledWith(
       "InvalidRequestObject",
       {
         client_id: client.client_id,
