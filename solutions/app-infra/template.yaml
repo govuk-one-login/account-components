@@ -1139,6 +1139,16 @@ Resources:
             Action: kms:*
             Resource:
               - "*"
+          - !If
+            - TestRoleExists
+            - Effect: Allow
+              Principal:
+                AWS: !Ref TestRoleArn
+              Action:
+                - "kms:Decrypt"
+                - "kms:DescribeKey"
+              Resource: "*"
+            - !Ref AWS::NoValue
 
   SqsKmsKeyAlias:
     Type: AWS::KMS::Alias
@@ -1169,23 +1179,6 @@ Resources:
             !Ref Environment,
             notificationsMaxReceiveCount,
           ]
-
-  NotificationsQueuePolicy:
-    Type: AWS::SQS::QueuePolicy
-    Condition: TestRoleExists
-    Properties:
-      Queues:
-        - !Ref NotificationsQueue
-      PolicyDocument:
-        Statement:
-          - Effect: Allow
-            Principal:
-              AWS: !Ref TestRoleArn
-            Action:
-              - sqs:ChangeMessageVisibility
-              - sqs:ReceiveMessage
-              - sqs:GetQueueAttributes
-            Resource: !GetAtt NotificationsQueue.Arn
 
   NotificationsQueueUrlParameter: # for use by Integration Tests only
     Type: AWS::SSM::Parameter
@@ -1255,7 +1248,6 @@ Resources:
         - Statement:
             - Effect: Allow
               Action:
-                - sqs:ChangeMessageVisibility
                 - sqs:ReceiveMessage
                 - sqs:DeleteMessage
                 - sqs:GetQueueAttributes
@@ -1511,17 +1503,6 @@ Resources:
               - "sqs:DeleteMessage"
               - "sqs:GetQueueAttributes"
             Resource: !GetAtt TxMASQSProducerAuditEventQueue.Arn
-          - !If
-            - TestRoleExists
-            - Effect: Allow
-              Principal:
-                AWS: !Ref TestRoleArn
-              Action:
-                - "sqs:ChangeMessageVisibility"
-                - "sqs:ReceiveMessage"
-                - "sqs:GetQueueAttributes"
-              Resource: !GetAtt TxMASQSProducerAuditEventQueue.Arn
-            - !Ref AWS::NoValue
 
   TxMASQSProducerAuditEventQueueUrlParameter: # for use by Integration Tests only
     Type: AWS::SSM::Parameter
@@ -1578,6 +1559,16 @@ Resources:
             Action:
               - "kms:decrypt"
             Resource: "*"
+          - !If
+            - TestRoleExists
+            - Effect: Allow
+              Principal:
+                AWS: !Ref TestRoleArn
+              Action:
+                - "kms:Decrypt"
+                - "kms:DescribeKey"
+              Resource: "*"
+            - !Ref AWS::NoValue
       Tags:
         - Key: "AuthoredBy"
           Value: "TxMA"
