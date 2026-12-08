@@ -962,7 +962,7 @@ Resources:
       SSESpecification:
         KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
         SSEEnabled: true
-        SSEType: KMS        
+        SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -1158,8 +1158,7 @@ Resources:
           !Ref Environment,
           notificationsVisibilityTimeout,
         ]
-      KmsMasterKeyId:
-        !If [IsDevOrBuild, !Ref AWS::NoValue, !GetAtt SqsKmsKey.Arn]
+      KmsMasterKeyId: !GetAtt SqsKmsKey.Arn
       RedriveAllowPolicy:
         redrivePermission: denyAll
       RedrivePolicy:
@@ -1170,6 +1169,22 @@ Resources:
             !Ref Environment,
             notificationsMaxReceiveCount,
           ]
+
+  NotificationsQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Condition: TestRoleExists
+    Properties:
+      Queues:
+        - !Ref NotificationsQueue
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Ref TestRoleArn
+            Action:
+              - sqs:ReceiveMessage
+              - sqs:GetQueueAttributes
+            Resource: !GetAtt NotificationsQueue.Arn
 
   NotificationsQueueUrlParameter: # for use by Integration Tests only
     Type: AWS::SSM::Parameter
@@ -1184,8 +1199,7 @@ Resources:
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      KmsMasterKeyId:
-        !If [IsDevOrBuild, !Ref AWS::NoValue, !GetAtt SqsKmsKey.Arn]
+      KmsMasterKeyId: !GetAtt SqsKmsKey.Arn
       MessageRetentionPeriod: 1209600
 
   NotificationsServiceLambda:
@@ -1457,12 +1471,7 @@ Resources:
     UpdateReplacePolicy: Retain
     Properties:
       MessageRetentionPeriod: !If [IsDevOrBuild, 300, 1209600]
-      KmsMasterKeyId:
-        !If [
-          IsDevOrBuild,
-          !Ref AWS::NoValue,
-          !Ref TxMASQSProducerAuditEventQueueEncryptionKeyAlias,
-        ]
+      KmsMasterKeyId: !Ref TxMASQSProducerAuditEventQueueEncryptionKeyAlias
       RedriveAllowPolicy:
         redrivePermission: denyAll
       RedrivePolicy:
@@ -1500,6 +1509,16 @@ Resources:
               - "sqs:DeleteMessage"
               - "sqs:GetQueueAttributes"
             Resource: !GetAtt TxMASQSProducerAuditEventQueue.Arn
+          - !If
+            - TestRoleExists
+            - Effect: Allow
+              Principal:
+                AWS: !Ref TestRoleArn
+              Action:
+                - "sqs:ReceiveMessage"
+                - "sqs:GetQueueAttributes"
+              Resource: !GetAtt TxMASQSProducerAuditEventQueue.Arn
+            - !Ref AWS::NoValue
 
   TxMASQSProducerAuditEventQueueUrlParameter: # for use by Integration Tests only
     Type: AWS::SSM::Parameter
