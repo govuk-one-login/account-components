@@ -44,6 +44,9 @@ Parameters:
       - Canary10Percent10Minutes
       - Canary10Percent15Minutes
       - Canary10Percent30Minutes
+  TestRoleArn:
+    Type: String
+    Default: ""
 
 Mappings:
   EnvironmentConfiguration:
@@ -302,6 +305,7 @@ Conditions:
     - !Equals
       - !FindInMap [EnvironmentConfiguration, !Ref Environment, txmaAccountArn]
       - ""
+  TestRoleExists: !Not [!Equals [!Ref TestRoleArn, ""]]
 
 Globals:
   Function:
@@ -473,6 +477,16 @@ Resources:
             Condition:
               ArnEquals:
                 aws:SourceArn: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:*"
+          - !If
+            - TestRoleExists
+            - Effect: Allow
+              Principal:
+                AWS: !Ref TestRoleArn
+              Action:
+                - "kms:Decrypt"
+                - "kms:DescribeKey"
+              Resource: "*"
+            - !Ref AWS::NoValue
       Tags:
         - Key: Name
           Value: !Sub "${AWS::StackName}-DynamoDbSSEKey"
@@ -945,12 +959,10 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification: !If
-        - IsDevOrBuild
-        - !Ref AWS::NoValue
-        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-          SSEEnabled: true
-          SSEType: KMS
+      SSESpecification:
+        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+        SSEEnabled: true
+        SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -990,12 +1002,10 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification: !If
-        - IsDevOrBuild
-        - !Ref AWS::NoValue
-        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-          SSEEnabled: true
-          SSEType: KMS
+      SSESpecification:
+        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+        SSEEnabled: true
+        SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -1035,12 +1045,10 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification: !If
-        - IsDevOrBuild
-        - !Ref AWS::NoValue
-        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-          SSEEnabled: true
-          SSEType: KMS
+      SSESpecification:
+        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+        SSEEnabled: true
+        SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -1080,12 +1088,10 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification: !If
-        - IsDevOrBuild
-        - !Ref AWS::NoValue
-        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-          SSEEnabled: true
-          SSEType: KMS
+      SSESpecification:
+        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+        SSEEnabled: true
+        SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -1133,6 +1139,16 @@ Resources:
             Action: kms:*
             Resource:
               - "*"
+          - !If
+            - TestRoleExists
+            - Effect: Allow
+              Principal:
+                AWS: !Ref TestRoleArn
+              Action:
+                - "kms:Decrypt"
+                - "kms:DescribeKey"
+              Resource: "*"
+            - !Ref AWS::NoValue
 
   SqsKmsKeyAlias:
     Type: AWS::KMS::Alias
@@ -1152,8 +1168,7 @@ Resources:
           !Ref Environment,
           notificationsVisibilityTimeout,
         ]
-      KmsMasterKeyId:
-        !If [IsDevOrBuild, !Ref AWS::NoValue, !GetAtt SqsKmsKey.Arn]
+      KmsMasterKeyId: !GetAtt SqsKmsKey.Arn
       RedriveAllowPolicy:
         redrivePermission: denyAll
       RedrivePolicy:
@@ -1178,8 +1193,7 @@ Resources:
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      KmsMasterKeyId:
-        !If [IsDevOrBuild, !Ref AWS::NoValue, !GetAtt SqsKmsKey.Arn]
+      KmsMasterKeyId: !GetAtt SqsKmsKey.Arn
       MessageRetentionPeriod: 1209600
 
   NotificationsServiceLambda:
@@ -1451,12 +1465,7 @@ Resources:
     UpdateReplacePolicy: Retain
     Properties:
       MessageRetentionPeriod: !If [IsDevOrBuild, 300, 1209600]
-      KmsMasterKeyId:
-        !If [
-          IsDevOrBuild,
-          !Ref AWS::NoValue,
-          !Ref TxMASQSProducerAuditEventQueueEncryptionKeyAlias,
-        ]
+      KmsMasterKeyId: !Ref TxMASQSProducerAuditEventQueueEncryptionKeyAlias
       RedriveAllowPolicy:
         redrivePermission: denyAll
       RedrivePolicy:
@@ -1550,6 +1559,16 @@ Resources:
             Action:
               - "kms:decrypt"
             Resource: "*"
+          - !If
+            - TestRoleExists
+            - Effect: Allow
+              Principal:
+                AWS: !Ref TestRoleArn
+              Action:
+                - "kms:Decrypt"
+                - "kms:DescribeKey"
+              Resource: "*"
+            - !Ref AWS::NoValue
       Tags:
         - Key: "AuthoredBy"
           Value: "TxMA"
