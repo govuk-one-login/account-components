@@ -446,39 +446,38 @@ Resources:
       EnableKeyRotation: true
       KeyPolicy:
         Version: "2012-10-17"
-        Statement:
-          - Effect: Allow
-            Principal:
-              AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
-            Action:
-              - "kms:*"
-            Resource: "*"
-          - Effect: Allow
-            Principal:
-              Service: "dynamodb.amazonaws.com"
-            Action:
-              - "kms:Encrypt"
-              - "kms:Decrypt"
-              - "kms:ReEncrypt*"
-              - "kms:GenerateDataKey*"
-              - "kms:DescribeKey"
-              - "kms:CreateGrant"
-            Resource: "*"
-            Condition:
-              ArnEquals:
-                aws:SourceArn: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/*"
-          - Effect: Allow
-            Principal:
-              Service: "lambda.amazonaws.com"
-            Action:
-              - "kms:Decrypt"
-              - "kms:GenerateDataKey"
-            Resource: "*"
-            Condition:
-              ArnEquals:
-                aws:SourceArn: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:*"
-          - !If
-            - TestRoleExists
+        Statement: !If
+          - TestRoleExists
+          - - Effect: Allow
+              Principal:
+                AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
+              Action:
+                - "kms:*"
+              Resource: "*"
+            - Effect: Allow
+              Principal:
+                Service: "dynamodb.amazonaws.com"
+              Action:
+                - "kms:Encrypt"
+                - "kms:Decrypt"
+                - "kms:ReEncrypt*"
+                - "kms:GenerateDataKey*"
+                - "kms:DescribeKey"
+                - "kms:CreateGrant"
+              Resource: "*"
+              Condition:
+                ArnEquals:
+                  aws:SourceArn: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/*"
+            - Effect: Allow
+              Principal:
+                Service: "lambda.amazonaws.com"
+              Action:
+                - "kms:Decrypt"
+                - "kms:GenerateDataKey"
+              Resource: "*"
+              Condition:
+                ArnEquals:
+                  aws:SourceArn: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:*"
             - Effect: Allow
               Principal:
                 AWS: !Ref TestRoleArn
@@ -486,7 +485,36 @@ Resources:
                 - "kms:Decrypt"
                 - "kms:DescribeKey"
               Resource: "*"
-            - !Ref AWS::NoValue
+          - - Effect: Allow
+              Principal:
+                AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
+              Action:
+                - "kms:*"
+              Resource: "*"
+            - Effect: Allow
+              Principal:
+                Service: "dynamodb.amazonaws.com"
+              Action:
+                - "kms:Encrypt"
+                - "kms:Decrypt"
+                - "kms:ReEncrypt*"
+                - "kms:GenerateDataKey*"
+                - "kms:DescribeKey"
+                - "kms:CreateGrant"
+              Resource: "*"
+              Condition:
+                ArnEquals:
+                  aws:SourceArn: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/*"
+            - Effect: Allow
+              Principal:
+                Service: "lambda.amazonaws.com"
+              Action:
+                - "kms:Decrypt"
+                - "kms:GenerateDataKey"
+              Resource: "*"
+              Condition:
+                ArnEquals:
+                  aws:SourceArn: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:*"
       Tags:
         - Key: Name
           Value: !Sub "${AWS::StackName}-DynamoDbSSEKey"
@@ -1132,15 +1160,13 @@ Resources:
       EnableKeyRotation: true
       KeyPolicy:
         Version: "2012-10-17"
-        Statement:
-          - Effect: Allow
-            Principal:
-              AWS: !Sub arn:aws:iam::${AWS::AccountId}:root
-            Action: kms:*
-            Resource:
-              - "*"
-          - !If
-            - TestRoleExists
+        Statement: !If
+          - TestRoleExists
+          - - Effect: Allow
+              Principal:
+                AWS: !Sub arn:aws:iam::${AWS::AccountId}:root
+              Action: kms:*
+              Resource: "*"
             - Effect: Allow
               Principal:
                 AWS: !Ref TestRoleArn
@@ -1148,7 +1174,11 @@ Resources:
                 - "kms:Decrypt"
                 - "kms:DescribeKey"
               Resource: "*"
-            - !Ref AWS::NoValue
+          - - Effect: Allow
+              Principal:
+                AWS: !Sub arn:aws:iam::${AWS::AccountId}:root
+              Action: kms:*
+              Resource: "*"
 
   SqsKmsKeyAlias:
     Type: AWS::KMS::Alias
@@ -1537,30 +1567,29 @@ Resources:
       KeySpec: SYMMETRIC_DEFAULT
       KeyPolicy:
         Version: "2012-10-17"
-        Statement:
-          - Sid: "Enable root account access"
-            Effect: Allow
-            Principal:
-              AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
-            Action:
-              - "kms:*"
-            Resource: "*"
-          - Sid: "Allow decryption of events by TxMA"
-            Effect: Allow
-            Principal:
-              AWS: !If
-                - HasTxmaAccountArn
-                - !FindInMap [
-                    EnvironmentConfiguration,
-                    !Ref Environment,
-                    txmaAccountArn,
-                  ]
-                - !Sub "arn:aws:iam::${AWS::AccountId}:root"
-            Action:
-              - "kms:decrypt"
-            Resource: "*"
-          - !If
-            - TestRoleExists
+        Statement: !If
+          - TestRoleExists
+          - - Sid: "Enable root account access"
+              Effect: Allow
+              Principal:
+                AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
+              Action:
+                - "kms:*"
+              Resource: "*"
+            - Sid: "Allow decryption of events by TxMA"
+              Effect: Allow
+              Principal:
+                AWS: !If
+                  - HasTxmaAccountArn
+                  - !FindInMap [
+                      EnvironmentConfiguration,
+                      !Ref Environment,
+                      txmaAccountArn,
+                    ]
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:root"
+              Action:
+                - "kms:decrypt"
+              Resource: "*"
             - Effect: Allow
               Principal:
                 AWS: !Ref TestRoleArn
@@ -1568,7 +1597,27 @@ Resources:
                 - "kms:Decrypt"
                 - "kms:DescribeKey"
               Resource: "*"
-            - !Ref AWS::NoValue
+          - - Sid: "Enable root account access"
+              Effect: Allow
+              Principal:
+                AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
+              Action:
+                - "kms:*"
+              Resource: "*"
+            - Sid: "Allow decryption of events by TxMA"
+              Effect: Allow
+              Principal:
+                AWS: !If
+                  - HasTxmaAccountArn
+                  - !FindInMap [
+                      EnvironmentConfiguration,
+                      !Ref Environment,
+                      txmaAccountArn,
+                    ]
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:root"
+              Action:
+                - "kms:decrypt"
+              Resource: "*"
       Tags:
         - Key: "AuthoredBy"
           Value: "TxMA"
