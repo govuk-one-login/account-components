@@ -86,6 +86,17 @@ Then("the page contains the text {string}", async ({ page }, text: string) => {
 });
 
 Then(
+  "the page contains the form error {string}",
+  async ({ page }, text: string) => {
+    await expect(
+      page.getByRole("link", {
+        name: new RegExp(text),
+      }),
+    ).toBeVisible();
+  },
+);
+
+Then(
   "the page does not contain the text {string}",
   async ({ page }, text: string) => {
     await expect(page.getByText(new RegExp(text))).toBeHidden();

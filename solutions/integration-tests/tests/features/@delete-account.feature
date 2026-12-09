@@ -80,6 +80,207 @@ Feature: Delete account
 
   # Should fail because of known accessibility issues
   @failMobile
+  Scenario: Empty email code field
+    Given I go to the journey initiator
+    And I begin a "account-delete" journey    
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
+  
+    Given I click the "Start" button    
+    Then the page title is prefixed with "Enter the code sent to your email address"
+
+    Given I click the "Continue" button    
+    Then the page title is prefixed with "Error - Enter the code sent to your email address"
+    And the page contains the form error "Enter the code"
+    And the page looks as expected
+    And the page meets our accessibility standards
+
+  # Should fail because of known accessibility issues
+  @failMobile
+  Scenario: Email code too short
+    Given I go to the journey initiator
+    And I begin a "account-delete" journey    
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
+  
+    Given I click the "Start" button    
+    Then the page title is prefixed with "Enter the code sent to your email address"
+
+    Given I enter an email code which is too short
+    And I click the "Continue" button    
+    Then the page title is prefixed with "Error - Enter the code sent to your email address"
+    And the page contains the form error "Enter the code using only 6 digits"
+    And the page looks as expected
+    And the page meets our accessibility standards  
+
+  # Should fail because of known accessibility issues
+  @failMobile
+  Scenario: Email code not all digits
+    Given I go to the journey initiator
+    And I begin a "account-delete" journey    
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
+  
+    Given I click the "Start" button    
+    Then the page title is prefixed with "Enter the code sent to your email address"
+
+    Given I enter an email code which is not all digits
+    And I click the "Continue" button    
+    Then the page title is prefixed with "Error - Enter the code sent to your email address"
+    And the page contains the form error "Enter the code using only 6 digits"
+    And the page looks as expected
+    And the page meets our accessibility standards   
+    
+  # Should fail because of known accessibility issues
+  @failMobile
+  Scenario: Email code too long
+    Given I go to the journey initiator
+    And I begin a "account-delete" journey    
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
+  
+    Given I click the "Start" button    
+    Then the page title is prefixed with "Enter the code sent to your email address"
+
+    Given I enter an email code which is too long
+    And I click the "Continue" button    
+    Then the page title is prefixed with "Error - Enter the code sent to your email address"
+    And the page contains the form error "Enter the code using only 6 digits"
+    And the page looks as expected
+    And the page meets our accessibility standards      
+
+  # Should fail because of known accessibility issues
+  @failMobile
+  Scenario: Incorrect email code
+    Given I go to the journey initiator
+    And I select the option beginning with "Incorrect OTP" in the "Check OTP" select    
+    And I begin a "account-delete" journey    
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
+  
+    Given I click the "Start" button    
+    Then the page title is prefixed with "Enter the code sent to your email address"
+
+    Given I enter an incorrect verification code
+    And I click the "Continue" button    
+    Then the page title is prefixed with "Error - Enter the code sent to your email address"
+    And the page contains the form error "The code you entered is not correct, or may have expired, try entering it again or request a new code"
+    And the page looks as expected
+    And the page meets our accessibility standards               
+
+  # Should fail because of known accessibility issues
+  @failMobile
+  Scenario: Empty password field
+    Given I go to the journey initiator
+    And I begin a "account-delete" journey    
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
+  
+    Given I click the "Start" button    
+    Then the page title is prefixed with "Enter the code sent to your email address"
+
+    Given I enter the correct verification code
+    And I click the "Continue" button    
+    Then the page title is prefixed with "Enter your password"
+
+    Given I click the "Continue" button    
+    Then the page title is prefixed with "Error - Enter your password"
+    And the page contains the form error "Enter your password"
+    And the page looks as expected
+    And the page meets our accessibility standards
+
+  # Should fail because of known accessibility issues
+  @failMobile
+  Scenario: Incorrect password
+    Given I go to the journey initiator
+    And I select the option beginning with "Incorrect password" in the "Check password" select    
+    And I begin a "account-delete" journey    
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
+  
+    Given I click the "Start" button    
+    Then the page title is prefixed with "Enter the code sent to your email address"
+
+    Given I enter the correct verification code
+    And I click the "Continue" button    
+    Then the page title is prefixed with "Enter your password"
+
+    Given I enter an incorrect password
+    And I click the "Continue" button    
+    Then the page title is prefixed with "Error - Enter your password"
+    And the page contains the form error "Enter the correct password"
+    And the page looks as expected
+    And the page meets our accessibility standards
+
+  Scenario: Click the cancel link on the first page of the journey
+    Given I go to the journey initiator
+    And I begin a "account-delete" journey    
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
+
+    Given I click the "Go back and try entering a security code again" link
+    Then the page contains the text "Client callback"
+    And the journey outcome matches the object:
+    """
+    {
+      "actions": [{
+        "action": "landing",
+        "details": {
+          "error": {
+            "code": 1003,
+            "description": "UserBackedOutOfJourney"
+          }      
+        },        
+        "success": false
+      }],
+      "email": "testuser@test.null.local",
+      "scope": "account-delete",
+      "sub": "urn:fdc:gov.uk:default",
+      "success": false
+    }    
+    """
+
+  Scenario: Click the cancel button on the last page of the journey
+    Given I go to the journey initiator
+    And I begin a "account-delete" journey    
+    Then the page title is prefixed with "You’ll need to permanently delete your GOV.UK One Login"
+  
+    Given I click the "Start" button    
+    Then the page title is prefixed with "Enter the code sent to your email address"
+
+    Given I enter the correct verification code
+    And I click the "Continue" button    
+    Then the page title is prefixed with "Enter your password"
+  
+    Given I enter my password
+    And I click the "Continue" button    
+    Then the page title is prefixed with "Delete your GOV.UK One Login"
+  
+    Given I click the "Cancel and try signing in again" button    
+    Then the page contains the text "Client callback"
+    And the journey outcome matches the object:
+    """
+    {
+      "actions": [{
+        "action": "landing",
+        "success": true
+      }, {
+        "action": "email-otp",
+        "success": true
+      }, {
+        "action": "verify-password",
+        "success": true
+      }, {
+        "action": "confirm-delete",
+        "details": {
+          "error": {
+            "code": 1002,
+            "description": "UserAbortedJourney"
+          }      
+        },        
+        "success": false
+      }],
+      "email": "testuser@test.null.local",
+      "scope": "account-delete",
+      "sub": "urn:fdc:gov.uk:default",
+      "success": false
+    }    
+    """
+    
+  # Should fail because of known accessibility issues
+  @failMobile
   Scenario: Email code requested too many times (start of journey)
     Given I go to the journey initiator
     And I select the option beginning with "Locked out - too many OTPs requested" in the "Get lockouts" select
