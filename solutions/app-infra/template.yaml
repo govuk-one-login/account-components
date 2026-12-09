@@ -305,7 +305,10 @@ Conditions:
     - !Equals
       - !FindInMap [EnvironmentConfiguration, !Ref Environment, txmaAccountArn]
       - ""
-  TestRoleExists: !Not [!Equals [!Ref TestRoleArn, ""]]
+  TestRoleExists: !Not
+    - !Or
+      - !Equals [!Ref TestRoleArn, ""]
+      - !Equals [!Ref TestRoleArn, "none"]
 
 Globals:
   Function:
