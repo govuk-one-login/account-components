@@ -39,7 +39,7 @@ export class AccountManagementApiClient extends JsonApiClient {
     return this.logOnError("deleteAccount", async () => {
       try {
         const response = await this.fetch(
-          `${this.baseUrl}/accounts/${publicSubjectId}`,
+          `${this.baseUrl}/v1/accounts/${publicSubjectId}`,
           {
             method: "DELETE",
             headers: Object.assign({}, this.commonHeaders, {
