@@ -860,3 +860,35 @@ Feature: Passkey create
     }    
     """
     And the page contains the text '"aaguid": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"'
+
+  Scenario: Variant D - Successfully create a passkey
+    Given I go to the journey initiator
+    And I fill the input with the label beginning with "Split test bucket assignments" with the text:
+      """
+        passkeyCreateContent: variantD
+      """
+    And I begin a "passkey-create" journey
+    And I have an authenticator with the following options:
+    """
+    hasUserVerification: true
+    isUserVerified: true
+    hasResidentKey: true
+    """
+    And I click the "Where will my passkey be saved?" element
+    And the page looks as expected
+    And I click the "Continue" button
+    Then the page contains the text "Client callback"
+    And the journey outcome matches the object:
+    """
+    {
+      "actions": [{
+        "action": "passkey-create",      
+        "success": true
+      }],
+      "email": "testuser@test.null.local",
+      "scope": "passkey-create",
+      "sub": "urn:fdc:gov.uk:default",
+      "success": true
+    }    
+    """
+    And the page contains the text '"aaguid": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"'    
