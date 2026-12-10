@@ -55,6 +55,9 @@ describe("getClientRegistry", () => {
           variantC: {
             percentage: 0,
           },
+          variantD: {
+            percentage: 0,
+          },
         },
       },
     };
