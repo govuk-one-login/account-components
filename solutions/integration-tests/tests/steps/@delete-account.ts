@@ -14,6 +14,18 @@ Given("I enter the correct verification code", async ({ page }) => {
   await page.getByLabel("Enter the 6 digit code").fill("123456");
 });
 
+Given("I enter an email code which is too short", async ({ page }) => {
+  await page.getByLabel("Enter the 6 digit code").fill("12345");
+});
+
+Given("I enter an email code which is not all digits", async ({ page }) => {
+  await page.getByLabel("Enter the 6 digit code").fill("12345X");
+});
+
+Given("I enter an email code which is too long", async ({ page }) => {
+  await page.getByLabel("Enter the 6 digit code").fill("1234567");
+});
+
 Given("I enter my password", async ({ page }) => {
   await page.getByLabel("Enter your password").fill("pa55w0rd!");
 });
