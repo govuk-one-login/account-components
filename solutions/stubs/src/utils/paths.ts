@@ -4,7 +4,7 @@ export const paths = {
   clientJwks: "/:client/.well-known/jwks.json",
   clientCallback: "/:client/callback",
   accountManagementApi: {
-    deleteAccount: "/account-management-api/accounts/:publicSubjectId",
+    deleteAccount: "/account-management-api/v1/accounts/:publicSubjectId",
   },
   accountDataApi: {
     getPasskeys:
