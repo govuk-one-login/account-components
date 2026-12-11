@@ -124,7 +124,7 @@ describe("accountManagementApiClient", () => {
       );
 
       expect(mockThisFetch).toHaveBeenCalledWith(
-        `https://api.example.com/accounts/${publicSubjectId}`,
+        `https://api.example.com/v1/accounts/${publicSubjectId}`,
         {
           method: "DELETE",
           headers: {
