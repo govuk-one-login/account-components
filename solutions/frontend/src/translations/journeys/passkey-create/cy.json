@@ -4,7 +4,8 @@
       "control": "Sefydlu allwedd mynediad",
       "variantA": "Dilynwch y cyfarwyddiadau ar eich dyfais",
       "variantB": "Bydd eich dyfais yn dweud wrthych beth i'w wneud",
-      "variantC": "Sefydlu allwedd mynediad"
+      "variantC": "Sefydlu allwedd mynediad",
+      "variantD": "Dilynwch y cyfarwyddiadau ar eich dyfais"
     },
     "pageTitle_signedIn": "Sefydlu allwedd mynediad",
 
@@ -12,7 +13,8 @@
       "control": "Sefydlu allwedd mynediad",
       "variantA": "Dilynwch y cyfarwyddiadau ar eich dyfais",
       "variantB": "Bydd eich dyfais yn dweud wrthych beth i'w wneud",
-      "variantC": "Sefydlu allwedd mynediad"
+      "variantC": "Sefydlu allwedd mynediad",
+      "variantD": "Dilynwch y cyfarwyddiadau ar eich dyfais"
     },
     "heading_signedIn": "Sefydlu allwedd mynediad",
 
@@ -30,6 +32,10 @@
       ],
       "variantC": [
         "Bydd eich dyfais yn dweud wrthych beth i'w wneud. Dim ond ychydig eiliadau y mae'n ei gymryd.",
+        "Mae allweddi mynediad yn helpu i'ch diogelu rhag gwe-rwydo a sgamiau."
+      ],
+      "variantD": [
+        "Sefydlu allwedd mynediad. Dim ond ychydig eiliadau y mae'n ei gymryd. ",
         "Mae allweddi mynediad yn helpu i'ch diogelu rhag gwe-rwydo a sgamiau."
       ]
     },
@@ -57,7 +63,8 @@
       "control": "Parhau",
       "variantA": "Sefydlu allwedd mynediad",
       "variantB": "Sefydlu allwedd mynediad",
-      "variantC": "Parhau"
+      "variantC": "Parhau",
+      "variantD": "Parhau"
     },
     "buttonLabel_signedIn": "Sefydlu allwedd mynediad",
 
@@ -65,7 +72,8 @@
       "control": "Osgoi am y trod",
       "variantA": "Parhau heb allwedd mynediad",
       "variantB": "Osgoi am y trod",
-      "variantC": "Osgoi am y trod"
+      "variantC": "Osgoi am y trod",
+      "variantD": "Osgoi am y trod"
     },
     "skipLinkText_signedIn": "Canslo a mynd yn ôl",
 

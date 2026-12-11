@@ -44,6 +44,9 @@ Parameters:
       - Canary10Percent10Minutes
       - Canary10Percent15Minutes
       - Canary10Percent30Minutes
+  TestRoleArn:
+    Type: String
+    Default: ""
 
 Mappings:
   EnvironmentConfiguration:
@@ -151,7 +154,7 @@ Mappings:
       analyticsCookieDomain: staging.account.gov.uk
       ga4ContainerId: "GTM-KD86CMZ"
       analyticsEnabled: "1"
-      accountManagementApiUrl: "https://9ntf0mlypd-vpce-04ae8d53b32b38278.execute-api.eu-west-2.amazonaws.com/staging"
+      accountManagementApiUrl: "https://9ntf0mlypd.execute-api.eu-west-2.amazonaws.com/staging"
       accountInterventionsServiceApiUrl: https://vjdj6kjrj2.execute-api.eu-west-2.amazonaws.com/v1
       contactUrl: https://home.staging.account.gov.uk/contact-gov-uk-one-login
       passkeysRpId: staging.account.gov.uk
@@ -194,7 +197,7 @@ Mappings:
       analyticsCookieDomain: integration.account.gov.uk
       ga4ContainerId: ""
       analyticsEnabled: "0"
-      accountManagementApiUrl: "https://0boxndhikk-vpce-0553cfc8fc1aeb970.execute-api.eu-west-2.amazonaws.com/integration"
+      accountManagementApiUrl: "https://0boxndhikk.execute-api.eu-west-2.amazonaws.com/integration"
       accountInterventionsServiceApiUrl: https://65zhj32bjb.execute-api.eu-west-2.amazonaws.com/v1
       contactUrl: https://home.integration.account.gov.uk/contact-gov-uk-one-login
       passkeysRpId: integration.account.gov.uk
@@ -237,7 +240,7 @@ Mappings:
       analyticsCookieDomain: account.gov.uk
       ga4ContainerId: "GTM-K4PBJH3"
       analyticsEnabled: "1"
-      accountManagementApiUrl: "https://p303w5w1m0-vpce-0d6fa47d5c9ae876d.execute-api.eu-west-2.amazonaws.com/production"
+      accountManagementApiUrl: "https://p303w5w1m0.execute-api.eu-west-2.amazonaws.com/production"
       accountInterventionsServiceApiUrl: https://ruz07ekh4b.execute-api.eu-west-2.amazonaws.com/v1
       contactUrl: https://home.account.gov.uk/contact-gov-uk-one-login
       passkeysRpId: account.gov.uk
@@ -302,6 +305,10 @@ Conditions:
     - !Equals
       - !FindInMap [EnvironmentConfiguration, !Ref Environment, txmaAccountArn]
       - ""
+  TestRoleExists: !Not
+    - !Or
+      - !Equals [!Ref TestRoleArn, ""]
+      - !Equals [!Ref TestRoleArn, "none"]
 
 Globals:
   Function:
@@ -473,6 +480,16 @@ Resources:
             Condition:
               ArnEquals:
                 aws:SourceArn: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:*"
+          - !If
+            - TestRoleExists
+            - Effect: Allow
+              Principal:
+                AWS: !Ref TestRoleArn
+              Action:
+                - "kms:Decrypt"
+                - "kms:DescribeKey"
+              Resource: "*"
+            - !Ref AWS::NoValue
       Tags:
         - Key: Name
           Value: !Sub "${AWS::StackName}-DynamoDbSSEKey"
@@ -945,12 +962,10 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification: !If
-        - IsDevOrBuild
-        - !Ref AWS::NoValue
-        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-          SSEEnabled: true
-          SSEType: KMS
+      SSESpecification:
+        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+        SSEEnabled: true
+        SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -990,12 +1005,10 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification: !If
-        - IsDevOrBuild
-        - !Ref AWS::NoValue
-        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-          SSEEnabled: true
-          SSEType: KMS
+      SSESpecification:
+        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+        SSEEnabled: true
+        SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -1035,12 +1048,10 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification: !If
-        - IsDevOrBuild
-        - !Ref AWS::NoValue
-        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-          SSEEnabled: true
-          SSEType: KMS
+      SSESpecification:
+        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+        SSEEnabled: true
+        SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -1080,12 +1091,10 @@ Resources:
             ProjectionType: ALL
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
-      SSESpecification: !If
-        - IsDevOrBuild
-        - !Ref AWS::NoValue
-        - KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
-          SSEEnabled: true
-          SSEType: KMS
+      SSESpecification:
+        KMSMasterKeyId: !GetAtt DynamoDbSSEKey.Arn
+        SSEEnabled: true
+        SSEType: KMS
       TimeToLiveSpecification:
         AttributeName: keepUntil
         Enabled: true
@@ -1133,6 +1142,16 @@ Resources:
             Action: kms:*
             Resource:
               - "*"
+          - !If
+            - TestRoleExists
+            - Effect: Allow
+              Principal:
+                AWS: !Ref TestRoleArn
+              Action:
+                - "kms:Decrypt"
+                - "kms:DescribeKey"
+              Resource: "*"
+            - !Ref AWS::NoValue
 
   SqsKmsKeyAlias:
     Type: AWS::KMS::Alias
@@ -1152,8 +1171,7 @@ Resources:
           !Ref Environment,
           notificationsVisibilityTimeout,
         ]
-      KmsMasterKeyId:
-        !If [IsDevOrBuild, !Ref AWS::NoValue, !GetAtt SqsKmsKey.Arn]
+      KmsMasterKeyId: !GetAtt SqsKmsKey.Arn
       RedriveAllowPolicy:
         redrivePermission: denyAll
       RedrivePolicy:
@@ -1178,8 +1196,7 @@ Resources:
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      KmsMasterKeyId:
-        !If [IsDevOrBuild, !Ref AWS::NoValue, !GetAtt SqsKmsKey.Arn]
+      KmsMasterKeyId: !GetAtt SqsKmsKey.Arn
       MessageRetentionPeriod: 1209600
 
   NotificationsServiceLambda:
@@ -1451,12 +1468,7 @@ Resources:
     UpdateReplacePolicy: Retain
     Properties:
       MessageRetentionPeriod: !If [IsDevOrBuild, 300, 1209600]
-      KmsMasterKeyId:
-        !If [
-          IsDevOrBuild,
-          !Ref AWS::NoValue,
-          !Ref TxMASQSProducerAuditEventQueueEncryptionKeyAlias,
-        ]
+      KmsMasterKeyId: !Ref TxMASQSProducerAuditEventQueueEncryptionKeyAlias
       RedriveAllowPolicy:
         redrivePermission: denyAll
       RedrivePolicy:
@@ -1550,6 +1562,16 @@ Resources:
             Action:
               - "kms:decrypt"
             Resource: "*"
+          - !If
+            - TestRoleExists
+            - Effect: Allow
+              Principal:
+                AWS: !Ref TestRoleArn
+              Action:
+                - "kms:Decrypt"
+                - "kms:DescribeKey"
+              Resource: "*"
+            - !Ref AWS::NoValue
       Tags:
         - Key: "AuthoredBy"
           Value: "TxMA"
@@ -6711,6 +6733,115 @@ Resources:
                     "height": 4,
                     "properties": {
                         "query": "SOURCE '/aws/lambda/${AWS::StackName}/FrontendLambda' |\nfilter client_id = \"auth\" and ispresent(persistentSessionId) and splitTestBucketAssignments.passkeyCreateContent = \"variantC\"\n\n| filter details in [\n    \"Set up passkey screen viewed\", \n    \"Set up passkey error screen viewed\", \n    \"Skipped from set up passkey error screen\"\n  ]\n\n| fields toNumber(@timestamp) as numeric_time\n\n| fields \n    if(details = \"Set up passkey screen viewed\", numeric_time, 9999999999999) as t1,\n    if(details = \"Set up passkey error screen viewed\", numeric_time, 9999999999999) as t2,\n    if(details = \"Skipped from set up passkey error screen\", numeric_time, 9999999999999) as t3\n\n| stats min(t1) as time_1, min(t2) as time_2, min(t3) as time_3 by persistentSessionId\n\n| filter time_1 < time_2\n| filter time_2 < time_3\n| filter (time_3 - time_1) <= 600000\n\n| stats count() as skipped_from_error_screen",
+                        "region": "eu-west-2",
+                        "stacked": false,
+                        "view": "pie",
+                        "title": "Log group: arn:aws:logs:eu-west-2:494066295151:log-group:/aws/lambda/amc/FrontendLambda"
+                    }
+                },
+                {
+                    "type": "text",
+                    "x": 0,
+                    "y": 36,
+                    "width": 24,
+                    "height": 1,
+                    "properties": {
+                        "markdown": "# Variant D",
+                        "background": "transparent"
+                    }
+                },
+                {
+                    "type": "log",
+                    "x": 0,
+                    "y": 37,
+                    "width": 6,
+                    "height": 4,
+                    "properties": {
+                        "query": "SOURCE '/aws/lambda/${AWS::StackName}/FrontendLambda' |\nfilter client_id = \"auth\" and ispresent(persistentSessionId) and splitTestBucketAssignments.passkeyCreateContent = \"variantD\"\n| filter details in [\n    \"Set up passkey screen viewed\"\n  ]\n| fields toNumber(@timestamp) as numeric_time\n| fields \n    if(details = \"Set up passkey screen viewed\", numeric_time, 9999999999999) as t1\n| stats min(t1) as time_1 by persistentSessionId\n| stats count() as started_amc_passkey_creation",
+                        "region": "eu-west-2",
+                        "stacked": false,
+                        "view": "pie",
+                        "title": "Log group: arn:aws:logs:eu-west-2:494066295151:log-group:/aws/lambda/amc/FrontendLambda"
+                    }
+                },
+                {
+                    "type": "log",
+                    "x": 6,
+                    "y": 37,
+                    "width": 6,
+                    "height": 4,
+                    "properties": {
+                        "query": "SOURCE '/aws/lambda/${AWS::StackName}/FrontendLambda' |\nfilter client_id = \"auth\" and ispresent(persistentSessionId) and splitTestBucketAssignments.passkeyCreateContent = \"variantD\"\n\n| filter details in [\n    \"Set up passkey screen viewed\",  \n    \"Passkey added\"\n  ]\n\n| fields toNumber(@timestamp) as numeric_time\n\n| fields \n    if(details = \"Set up passkey screen viewed\", numeric_time, 9999999999999) as t1,\n    if(details = \"Passkey added\", numeric_time, 9999999999999) as t2\n\n| stats min(t1) as time_1, min(t2) as time_2 by persistentSessionId\n\n| filter time_1 < time_2\n| filter (time_2 - time_1) <= 600000\n\n| stats count() as passkey_added",
+                        "region": "eu-west-2",
+                        "stacked": false,
+                        "view": "pie",
+                        "title": "Log group: arn:aws:logs:eu-west-2:494066295151:log-group:/aws/lambda/amc/FrontendLambda"
+                    }
+                },
+                {
+                    "type": "log",
+                    "x": 12,
+                    "y": 37,
+                    "width": 6,
+                    "height": 4,
+                    "properties": {
+                        "query": "SOURCE '/aws/lambda/${AWS::StackName}/FrontendLambda' |\nfilter client_id = \"auth\" and ispresent(persistentSessionId) and splitTestBucketAssignments.passkeyCreateContent = \"variantD\"\n\n| filter details in [\n    \"Set up passkey screen viewed\", \n    \"Set up passkey error screen viewed\"\n  ]\n\n| fields toNumber(@timestamp) as numeric_time\n\n| fields \n    if(details = \"Set up passkey screen viewed\", numeric_time, 9999999999999) as t1,\n    if(details = \"Set up passkey error screen viewed\", numeric_time, 9999999999999) as t2\n\n| stats min(t1) as time_1, min(t2) as time_2 by persistentSessionId\n\n| filter time_1 < time_2\n| filter (time_2 - time_1) <= 600000\n\n| stats count() as error_screen_seen",
+                        "region": "eu-west-2",
+                        "stacked": false,
+                        "view": "pie",
+                        "title": "Log group: arn:aws:logs:eu-west-2:494066295151:log-group:/aws/lambda/amc/FrontendLambda"
+                    }
+                },
+                {
+                    "type": "log",
+                    "x": 18,
+                    "y": 37,
+                    "width": 6,
+                    "height": 4,
+                    "properties": {
+                        "query": "SOURCE '/aws/lambda/${AWS::StackName}/FrontendLambda' |\nfilter client_id = \"auth\" and ispresent(persistentSessionId) and splitTestBucketAssignments.passkeyCreateContent = \"variantD\"\n\n| filter details in [\n    \"Set up passkey screen viewed\", \n    \"Set up passkey error screen viewed\", \n    \"Passkey added\"\n  ]\n\n| fields toNumber(@timestamp) as numeric_time\n\n| fields \n    if(details = \"Set up passkey screen viewed\", numeric_time, 9999999999999) as t1,\n    if(details = \"Set up passkey error screen viewed\", numeric_time, 9999999999999) as t2,\n    if(details = \"Passkey added\", numeric_time, 9999999999999) as t3\n\n| stats min(t1) as time_1, min(t2) as time_2, min(t3) as time_3 by persistentSessionId\n\n| filter time_1 < time_2\n| filter time_2 < time_3\n| filter (time_3 - time_1) <= 600000\n\n| stats count() as passkey_added_from_error_screen",
+                        "region": "eu-west-2",
+                        "stacked": false,
+                        "view": "pie",
+                        "title": "Log group: arn:aws:logs:eu-west-2:494066295151:log-group:/aws/lambda/amc/FrontendLambda"
+                    }
+                },
+                {
+                    "type": "log",
+                    "x": 0,
+                    "y": 41,
+                    "width": 8,
+                    "height": 4,
+                    "properties": {
+                        "query": "SOURCE '/aws/lambda/${AWS::StackName}/FrontendLambda' |\nfilter client_id = \"auth\" and ispresent(persistentSessionId) and splitTestBucketAssignments.passkeyCreateContent = \"variantD\"\n\n| filter details in [\n    \"Set up passkey screen viewed\", \n    \"Skipped from set up passkey screen\"\n  ]\n\n| fields toNumber(@timestamp) as numeric_time\n\n| fields \n    if(details = \"Set up passkey screen viewed\", numeric_time, 9999999999999) as t1,\n    if(details = \"Skipped from set up passkey screen\", numeric_time, 9999999999999) as t2\n\n| stats min(t1) as time_1, min(t2) as time_2 by persistentSessionId\n\n| filter time_1 < time_2\n| filter (time_2 - time_1) <= 600000\n\n| stats count() as skipped_from_first_screen",
+                        "region": "eu-west-2",
+                        "stacked": false,
+                        "view": "pie",
+                        "title": "Log group: arn:aws:logs:eu-west-2:494066295151:log-group:/aws/lambda/amc/FrontendLambda"
+                    }
+                },
+                {
+                    "type": "log",
+                    "x": 8,
+                    "y": 41,
+                    "width": 8,
+                    "height": 4,
+                    "properties": {
+                        "query": "SOURCE '/aws/lambda/${AWS::StackName}/FrontendLambda' |\nfilter client_id = \"auth\" and ispresent(persistentSessionId) and splitTestBucketAssignments.passkeyCreateContent = \"variantD\"\n\n| filter details in [\n    \"Set up passkey screen viewed\", \n    \"Backed out from set up passkey screen\"\n  ]\n\n| fields toNumber(@timestamp) as numeric_time\n\n| fields \n    if(details = \"Set up passkey screen viewed\", numeric_time, 9999999999999) as t1,\n    if(details = \"Backed out from set up passkey screen\", numeric_time, 9999999999999) as t2\n\n| stats min(t1) as time_1, min(t2) as time_2 by persistentSessionId\n\n| filter time_1 < time_2\n| filter (time_2 - time_1) <= 600000\n\n| stats count() as backed_out_from_first_screen",
+                        "region": "eu-west-2",
+                        "stacked": false,
+                        "view": "pie",
+                        "title": "Log group: arn:aws:logs:eu-west-2:494066295151:log-group:/aws/lambda/amc/FrontendLambda"
+                    }
+                },
+                {
+                    "type": "log",
+                    "x": 16,
+                    "y": 41,
+                    "width": 8,
+                    "height": 4,
+                    "properties": {
+                        "query": "SOURCE '/aws/lambda/${AWS::StackName}/FrontendLambda' |\nfilter client_id = \"auth\" and ispresent(persistentSessionId) and splitTestBucketAssignments.passkeyCreateContent = \"variantD\"\n\n| filter details in [\n    \"Set up passkey screen viewed\", \n    \"Set up passkey error screen viewed\", \n    \"Skipped from set up passkey error screen\"\n  ]\n\n| fields toNumber(@timestamp) as numeric_time\n\n| fields \n    if(details = \"Set up passkey screen viewed\", numeric_time, 9999999999999) as t1,\n    if(details = \"Set up passkey error screen viewed\", numeric_time, 9999999999999) as t2,\n    if(details = \"Skipped from set up passkey error screen\", numeric_time, 9999999999999) as t3\n\n| stats min(t1) as time_1, min(t2) as time_2, min(t3) as time_3 by persistentSessionId\n\n| filter time_1 < time_2\n| filter time_2 < time_3\n| filter (time_3 - time_1) <= 600000\n\n| stats count() as skipped_from_error_screen",
                         "region": "eu-west-2",
                         "stacked": false,
                         "view": "pie",

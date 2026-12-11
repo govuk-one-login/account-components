@@ -71,9 +71,16 @@
             "control": { "$ref": "#/$defs/splitTestBucket" },
             "variantA": { "$ref": "#/$defs/splitTestBucket" },
             "variantB": { "$ref": "#/$defs/splitTestBucket" },
-            "variantC": { "$ref": "#/$defs/splitTestBucket" }
+            "variantC": { "$ref": "#/$defs/splitTestBucket" },
+            "variantD": { "$ref": "#/$defs/splitTestBucket" }
           },
-          "required": ["control", "variantA", "variantB", "variantC"]
+          "required": [
+            "control",
+            "variantA",
+            "variantB",
+            "variantC",
+            "variantD"
+          ]
         }
       },
       "required": ["testingJourneySplitTest", "passkeyCreateContent"]

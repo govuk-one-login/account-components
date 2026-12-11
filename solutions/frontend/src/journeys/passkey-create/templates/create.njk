@@ -45,7 +45,8 @@
     {% endif %}
 
     {% if globals.splitTestBucketAssignments.passkeyCreateContent === "control" or
-      globals.splitTestBucketAssignments.passkeyCreateContent === "variantC" %} 
+      globals.splitTestBucketAssignments.passkeyCreateContent === "variantC" or
+      globals.splitTestBucketAssignments.passkeyCreateContent === "variantD" %} 
     {% set detailsHtml %}
       {% set paragraphs = ['journey:create.detailsParagraphs', stringsSuffix] | join | translate({ returnObjects: true }) %}
       {% for paragraph in paragraphs %}

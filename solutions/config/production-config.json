@@ -51,16 +51,19 @@
     },
     "passkeyCreateContent": {
       "control": {
-        "percentage": 85
+        "percentage": 60
       },
       "variantA": {
-        "percentage": 5
+        "percentage": 10
       },
       "variantB": {
-        "percentage": 5
+        "percentage": 10
       },
       "variantC": {
-        "percentage": 5
+        "percentage": 10
+      },
+      "variantD": {
+        "percentage": 10
       }
     }
   }
