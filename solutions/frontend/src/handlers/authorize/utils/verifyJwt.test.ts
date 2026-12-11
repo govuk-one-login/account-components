@@ -24,7 +24,6 @@ import {
   JWTInvalid,
 } from "jose/errors";
 import * as v from "valibot";
-import assert from "node:assert";
 import type { FastifyReply } from "fastify";
 import { logger } from "../../../../../commons/utils/logger/index.js";
 
@@ -59,6 +58,8 @@ vi.mock(
 vi.mock(import("../../../../../commons/utils/metrics/index.js"), () => ({
   metrics: { addMetadata: vi.fn() },
 }));
+
+import { metrics } from "../../../../../commons/utils/metrics/index.js";
 
 const mockJwtVerify = vi.fn();
 const mockCreateRemoteJWKSet = vi.fn();
@@ -173,14 +174,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=invalid_request",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E1004",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=invalid_request");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E1004");
   });
 
   it("returns ErrorResponse when JWT verification fails with JWKSTimeout", async () => {
@@ -197,14 +196,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=unauthorized_client",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E2001",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=unauthorized_client");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E2001");
   });
 
   it("returns ErrorResponse when JWT verification fails with JWKSInvalid", async () => {
@@ -221,14 +218,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=unauthorized_client",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E2002",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=unauthorized_client");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E2002");
   });
 
   it("returns ErrorResponse when JWT verification fails with JWKSNoMatchingKey", async () => {
@@ -245,14 +240,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=unauthorized_client",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E2003",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=unauthorized_client");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E2003");
   });
 
   it("returns ErrorResponse when JWT verification fails with JWKSMultipleMatchingKeys", async () => {
@@ -269,14 +262,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=unauthorized_client",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E2004",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=unauthorized_client");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E2004");
   });
 
   it("returns ErrorResponse when JWT verification fails with JWKInvalid", async () => {
@@ -293,14 +284,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=unauthorized_client",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E2005",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=unauthorized_client");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E2005");
   });
 
   it("returns ErrorResponse when JWT verification fails with JOSEAlgNotAllowed", async () => {
@@ -317,14 +306,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=invalid_request",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E1001",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=invalid_request");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E1001");
   });
 
   it("returns ErrorResponse when JWT verification fails with JWSInvalid", async () => {
@@ -341,14 +328,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=invalid_request",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E1002",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=invalid_request");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E1002");
   });
 
   it("returns ErrorResponse when JWT verification fails with JWSSignatureVerificationFailed", async () => {
@@ -365,14 +350,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=invalid_request",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E1003",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=invalid_request");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E1003");
   });
 
   it("returns ErrorResponse when JWT verification fails with JWTInvalid", async () => {
@@ -389,14 +372,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=invalid_request",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E1004",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=invalid_request");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E1004");
   });
 
   it("returns ErrorResponse when JWT verification fails with JWTExpired", async () => {
@@ -415,14 +396,22 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=invalid_request",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E1005",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=invalid_request");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E1005");
+    expect(vi.mocked(logger.warn)).toHaveBeenCalledWith("JWTExpired", {
+      client_id: client.client_id,
+      message: expect.any(String),
+      name: expect.any(String),
+      cause: expect.anything(),
+      stack: expect.any(String),
+      jose_error_code: expect.any(String),
+      exp: new Date(1234567890 * 1000).toISOString(),
+      current_datetime: expect.any(String),
+    });
   });
 
   it("returns ErrorResponse when JWT verification fails with JWTClaimValidationFailed", async () => {
@@ -439,14 +428,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=invalid_request",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E1006",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=invalid_request");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E1006");
   });
 
   it("returns ErrorResponse when claims validation fails", async () => {
@@ -467,14 +454,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=invalid_request",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E1008",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=invalid_request");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E1008");
     expect(mockGetSafeValibotIssues).toHaveBeenCalledWith(
       expect.arrayContaining([expect.objectContaining({ kind: "schema" })]),
     );
@@ -512,14 +497,12 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=invalid_request",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E1013",
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=invalid_request");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E1013");
     expect(addAuthorizeErrorMetric).toHaveBeenCalledWith(
       "RequiredClaimsMissing",
     );
@@ -571,13 +554,15 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=invalid_request",
-    );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E1007",
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=invalid_request");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E1007");
+    expect(vi.mocked(metrics.addMetadata)).toHaveBeenCalledWith(
+      "jose_error_code",
+      "ERR_JOSE_GENERIC",
     );
   });
 
@@ -595,14 +580,34 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=server_error");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E3002");
+  });
 
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error=server_error",
+  it("returns ErrorResponse when JWT verification throws a non-Error value", async () => {
+    mockJwtVerify.mockRejectedValue("a plain string throw");
+
+    const result = await verifyJwt(
+      reply,
+      signedJwt,
+      client,
+      redirectUri,
+      scope,
+      state,
     );
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      "error_description=E3002",
-    );
+
+    expect(result).toBeInstanceOf(ErrorResponse);
+
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error=server_error");
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain("error_description=E3002");
   });
 
   it("includes state in error response when provided", async () => {
@@ -619,10 +624,8 @@ describe("verifyJwt", () => {
 
     expect(result).toBeInstanceOf(ErrorResponse);
 
-    assert.ok(result instanceof ErrorResponse);
-
-    expect(vi.mocked(result.reply.redirect).mock.calls[0]?.[0]).toContain(
-      `state=${state}`,
-    );
+    expect(
+      vi.mocked((result as ErrorResponse).reply.redirect).mock.calls[0]?.[0],
+    ).toContain(`state=${state}`);
   });
 });

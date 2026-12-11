@@ -25,7 +25,6 @@ import {
 import type { ClientEntry } from "../../../../../config/schema/types.js";
 import { authorizeErrors } from "../../../utils/authorizeErrors.js";
 import { getClaimsSchema } from "../../../utils/getClaimsSchema.js";
-import assert from "node:assert";
 import { getAppConfig } from "../../../../../commons/utils/getAppConfig/index.js";
 import type { FastifyReply } from "fastify";
 import { jwtVerifyAlgorithms } from "../../../../../commons/utils/constants.js";
@@ -50,6 +49,7 @@ const jwtErrorMap: [
   [JWTInvalid, "jwtInvalid", "error"],
   [JWTExpired, "jwtExpired", "warn"],
   [JWTClaimValidationFailed, "jwtClaimValidationFailed", "error"],
+  [JOSEError, "verifyJwtError", "error"],
 ];
 
 const handleJwtError = (
@@ -59,51 +59,47 @@ const handleJwtError = (
   redirectUri: string,
   state?: string,
 ) => {
-  assert.ok(error instanceof Error);
+  if (error instanceof Error) {
+    const jwtErrorMatched = jwtErrorMap.find(
+      ([jwtError]) => error instanceof jwtError,
+    );
+    if (jwtErrorMatched) {
+      const [, authorizeErrorKey, logLevel] = jwtErrorMatched;
+      const errorName = error.constructor.name;
 
-  const matched = jwtErrorMap.find(([cls]) => error instanceof cls);
-  if (matched) {
-    const [, authorizeErrorKey, logLevel] = matched;
-    const metricName = error.constructor.name;
-    if (logLevel === "warn" && error instanceof JWTExpired) {
-      logger.warn(metricName, {
+      logger[logLevel](errorName, {
         client_id: client.client_id,
-        exp: new Date(Number(error.payload.exp) * 1000).toISOString(),
-        current_datetime: new Date().toISOString(),
+        message: error.message,
+        name: error.name,
+        cause: error.cause,
+        stack: error.stack,
+        ...(error instanceof JOSEError
+          ? {
+              jose_error_code: error.code,
+            }
+          : {}),
+        ...(error instanceof JWTExpired
+          ? {
+              exp: new Date(Number(error.payload.exp) * 1000).toISOString(),
+              current_datetime: new Date().toISOString(),
+            }
+          : {}),
       });
-    } else {
-      logger.error(metricName, { client_id: client.client_id });
-    }
-    addAuthorizeErrorMetric(metricName);
-    return new ErrorResponse(
-      getRedirectToClientRedirectUriResponse(
-        reply,
-        redirectUri,
-        authorizeErrors[authorizeErrorKey],
-        state,
-      ),
-    );
-  }
 
-  if (error instanceof JOSEError) {
-    logger.error("JOSEError", {
-      client_id: client.client_id,
-      jose_error_code: error.code,
-      jose_error_message: error.message,
-      jose_error_name: error.name,
-      jose_error_cause: error.cause,
-      jose_error_stack: error.stack,
-    });
-    metrics.addMetadata("jose_error_code", error.code);
-    addAuthorizeErrorMetric("JOSEError");
-    return new ErrorResponse(
-      getRedirectToClientRedirectUriResponse(
-        reply,
-        redirectUri,
-        authorizeErrors.verifyJwtError,
-        state,
-      ),
-    );
+      if (error instanceof JOSEError) {
+        metrics.addMetadata("jose_error_code", error.code);
+      }
+
+      addAuthorizeErrorMetric(errorName);
+      return new ErrorResponse(
+        getRedirectToClientRedirectUriResponse(
+          reply,
+          redirectUri,
+          authorizeErrors[authorizeErrorKey],
+          state,
+        ),
+      );
+    }
   }
 
   logger.error("VerifyJwtUnknownError", { client_id: client.client_id, error });
