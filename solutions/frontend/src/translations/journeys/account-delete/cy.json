@@ -14,7 +14,7 @@
   "resendEmailVerificationCode": {
     "pageTitle": "Cael cod diogelwch",
     "heading": "Cael cod diogelwch",
-    "emailAddress": "Rydym wedi anfon e-bost at <strong data-test-mask>{{emailAddress}}</strong>",
+    "emailAddress": "Byddwn yn anfon cod i: <strong data-test-mask>{{emailAddress}}</strong>",
     "paragraphs": [
       "Efallai y bydd eich e-bost yn cymryd ychydig funudau i gyrraedd. Os nad ydych yn cael e-bost, gwiriwch eich ffolder sbam."
     ],
@@ -24,7 +24,7 @@
     "pageTitle": "Rhowch y cod a anfonwyd i'ch cyfeiriad e-bost",
     "heading": "Rhowch y cod a anfonwyd i'ch cyfeiriad e-bost",
     "paragraph1": "Mae angen i chi gadarnhau mai hwn yw eich cyfeiriad e-bost cyn y gallwch ddileu eich GOV.UK One Login.",
-    "emailAddress": "Rydym wedi anfon e-bost at <strong data-test-mask>{{emailAddress}}</strong>",
+    "emailAddress": "Rydym wedi anfon e-bost at: <strong data-test-mask>{{emailAddress}}</strong>",
     "heading2": "Gwiriwch eich e-bost",
     "paragraphs2": [
       "Mae'r e-bost yn cynnwys cod diogelwch 6 digid.",
