@@ -14,7 +14,7 @@
   "resendEmailVerificationCode": {
     "pageTitle": "Get security code",
     "heading": "Get security code",
-    "emailAddress": "We have sent an email to <strong data-test-mask>{{emailAddress}}</strong>",
+    "emailAddress": "We will send a code to: <strong data-test-mask>{{emailAddress}}</strong>",
     "paragraphs": [
       "Your email might take a few minutes to arrive. If you do not get an email, check your spam folder."
     ],
@@ -24,7 +24,7 @@
     "pageTitle": "Enter the code sent to your email address",
     "heading": "Enter the code sent to your email address",
     "paragraph1": "You need to confirm that this is your email address before you can delete your GOV.UK One Login.",
-    "emailAddress": "We have sent an email to <strong data-test-mask>{{emailAddress}}</strong>",
+    "emailAddress": "We have sent an email to: <strong data-test-mask>{{emailAddress}}</strong>",
     "heading2": "Check your email",
     "paragraphs2": [
       "The email contains a 6 digit security code.",
