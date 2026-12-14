@@ -8,16 +8,49 @@ import {
 } from "./common.js";
 import type { JWTPayload } from "jose";
 import { jwtVerify, createRemoteJWKSet, decodeProtectedHeader } from "jose";
-import { JWTExpired, JOSEError } from "jose/errors";
+import {
+  JWTExpired,
+  JOSEError,
+  JWKSInvalid,
+  JWKSNoMatchingKey,
+  JWKSMultipleMatchingKeys,
+  JWKInvalid,
+  JOSEAlgNotAllowed,
+  JWSInvalid,
+  JWSSignatureVerificationFailed,
+  JWTInvalid,
+  JWTClaimValidationFailed,
+  JWKSTimeout,
+} from "jose/errors";
 import type { ClientEntry } from "../../../../../config/schema/types.js";
 import { authorizeErrors } from "../../../utils/authorizeErrors.js";
 import { getClaimsSchema } from "../../../utils/getClaimsSchema.js";
-import assert from "node:assert";
 import { getAppConfig } from "../../../../../commons/utils/getAppConfig/index.js";
 import type { FastifyReply } from "fastify";
 import { jwtVerifyAlgorithms } from "../../../../../commons/utils/constants.js";
 import { journeys } from "../../../journeys/utils/config.js";
 import { getSafeValibotIssues } from "../../../../../commons/utils/getSafeValibotIssues/index.js";
+
+type JoseErrorClass = new (...args: never[]) => JOSEError;
+
+const jwtErrorMap: [
+  JoseErrorClass,
+  keyof typeof authorizeErrors,
+  "error" | "warn",
+][] = [
+  [JWKSTimeout, "jwksTimeout", "error"],
+  [JWKSInvalid, "jwksInvalid", "error"],
+  [JWKSNoMatchingKey, "jwksNoMatchingKey", "error"],
+  [JWKSMultipleMatchingKeys, "jwksMultipleMatchingKeys", "error"],
+  [JWKInvalid, "jwkInvalid", "error"],
+  [JOSEAlgNotAllowed, "algNotAllowed", "error"],
+  [JWSInvalid, "jwsInvalid", "error"],
+  [JWSSignatureVerificationFailed, "jwsSignatureVerificationFailed", "error"],
+  [JWTInvalid, "jwtInvalid", "error"],
+  [JWTExpired, "jwtExpired", "warn"],
+  [JWTClaimValidationFailed, "jwtClaimValidationFailed", "error"],
+  [JOSEError, "verifyJwtError", "error"],
+];
 
 const handleJwtError = (
   reply: FastifyReply,
@@ -26,188 +59,59 @@ const handleJwtError = (
   redirectUri: string,
   state?: string,
 ) => {
-  assert.ok(error instanceof Error);
-  const errorName = error.constructor.name;
+  if (error instanceof Error) {
+    const jwtErrorMatched = jwtErrorMap.find(
+      ([jwtError]) => error instanceof jwtError,
+    );
+    if (jwtErrorMatched) {
+      const [, authorizeErrorKey, logLevel] = jwtErrorMatched;
+      const errorName = error.constructor.name;
 
-  switch (errorName) {
-    case "JWKSTimeout":
-      logger.warn("JWKSTimeout", { client_id: client.client_id });
-      addAuthorizeErrorMetric("JWKSTimeout");
-      return new ErrorResponse(
-        getRedirectToClientRedirectUriResponse(
-          reply,
-          redirectUri,
-          authorizeErrors.jwksTimeout,
-          state,
-        ),
-      );
-
-    case "JWKSInvalid":
-      logger.warn("JWKSInvalid", { client_id: client.client_id });
-      addAuthorizeErrorMetric("JWKSInvalid");
-      return new ErrorResponse(
-        getRedirectToClientRedirectUriResponse(
-          reply,
-          redirectUri,
-          authorizeErrors.jwksInvalid,
-          state,
-        ),
-      );
-
-    case "JWKSNoMatchingKey":
-      logger.warn("JWKSNoMatchingKey", { client_id: client.client_id });
-      addAuthorizeErrorMetric("JWKSNoMatchingKey");
-      return new ErrorResponse(
-        getRedirectToClientRedirectUriResponse(
-          reply,
-          redirectUri,
-          authorizeErrors.jwksNoMatchingKey,
-          state,
-        ),
-      );
-
-    case "JWKSMultipleMatchingKeys":
-      logger.warn("JWKSMultipleMatchingKeys", { client_id: client.client_id });
-      addAuthorizeErrorMetric("JWKSMultipleMatchingKeys");
-      return new ErrorResponse(
-        getRedirectToClientRedirectUriResponse(
-          reply,
-          redirectUri,
-          authorizeErrors.jwksMultipleMatchingKeys,
-          state,
-        ),
-      );
-
-    case "JWKInvalid":
-      logger.warn("JWKInvalid", { client_id: client.client_id });
-      addAuthorizeErrorMetric("JWKInvalid");
-      return new ErrorResponse(
-        getRedirectToClientRedirectUriResponse(
-          reply,
-          redirectUri,
-          authorizeErrors.jwkInvalid,
-          state,
-        ),
-      );
-
-    case "JOSEAlgNotAllowed":
-      logger.warn("JOSEAlgNotAllowed", { client_id: client.client_id });
-      addAuthorizeErrorMetric("JOSEAlgNotAllowed");
-      return new ErrorResponse(
-        getRedirectToClientRedirectUriResponse(
-          reply,
-          redirectUri,
-          authorizeErrors.algNotAllowed,
-          state,
-        ),
-      );
-
-    case "JWSInvalid":
-      logger.warn("JWSInvalid", { client_id: client.client_id });
-      addAuthorizeErrorMetric("JWSInvalid");
-      return new ErrorResponse(
-        getRedirectToClientRedirectUriResponse(
-          reply,
-          redirectUri,
-          authorizeErrors.jwsInvalid,
-          state,
-        ),
-      );
-
-    case "JWSSignatureVerificationFailed":
-      logger.warn("JWSSignatureVerificationFailed", {
+      logger[logLevel](errorName, {
         client_id: client.client_id,
+        message: error.message,
+        name: error.name,
+        cause: error.cause,
+        stack: error.stack,
+        ...(error instanceof JOSEError
+          ? {
+              jose_error_code: error.code,
+            }
+          : {}),
+        ...(error instanceof JWTExpired
+          ? {
+              exp: new Date(Number(error.payload.exp) * 1000).toISOString(),
+              current_datetime: new Date().toISOString(),
+            }
+          : {}),
       });
-      addAuthorizeErrorMetric("JWSSignatureVerificationFailed");
-      return new ErrorResponse(
-        getRedirectToClientRedirectUriResponse(
-          reply,
-          redirectUri,
-          authorizeErrors.jwsSignatureVerificationFailed,
-          state,
-        ),
-      );
 
-    case "JWTInvalid":
-      logger.warn("JWTInvalid", { client_id: client.client_id });
-      addAuthorizeErrorMetric("JWTInvalid");
-      return new ErrorResponse(
-        getRedirectToClientRedirectUriResponse(
-          reply,
-          redirectUri,
-          authorizeErrors.jwtInvalid,
-          state,
-        ),
-      );
+      if (error instanceof JOSEError) {
+        metrics.addMetadata("jose_error_code", error.code);
+      }
 
-    case "JWTExpired": {
-      logger.warn("JWTExpired", {
-        client_id: client.client_id,
-        exp:
-          error instanceof JWTExpired
-            ? new Date(Number(error.payload.exp) * 1000).toISOString()
-            : undefined,
-        current_datetime: new Date().toISOString(),
-      });
-      addAuthorizeErrorMetric("JWTExpired");
+      addAuthorizeErrorMetric(errorName);
       return new ErrorResponse(
         getRedirectToClientRedirectUriResponse(
           reply,
           redirectUri,
-          authorizeErrors.jwtExpired,
+          authorizeErrors[authorizeErrorKey],
           state,
         ),
       );
     }
-
-    case "JWTClaimValidationFailed":
-      logger.warn("JWTClaimValidationFailed", { client_id: client.client_id });
-      addAuthorizeErrorMetric("JWTClaimValidationFailed");
-      return new ErrorResponse(
-        getRedirectToClientRedirectUriResponse(
-          reply,
-          redirectUri,
-          authorizeErrors.jwtClaimValidationFailed,
-          state,
-        ),
-      );
-
-    default:
-      if (error instanceof JOSEError) {
-        logger.warn("JOSEError", {
-          client_id: client.client_id,
-          jose_error_code: error.code,
-          jose_error_message: error.message,
-          jose_error_name: error.name,
-          jose_error_cause: error.cause,
-          jose_error_stack: error.stack,
-        });
-        metrics.addMetadata("jose_error_code", error.code);
-        addAuthorizeErrorMetric("JOSEError");
-        return new ErrorResponse(
-          getRedirectToClientRedirectUriResponse(
-            reply,
-            redirectUri,
-            authorizeErrors.verifyJwtError,
-            state,
-          ),
-        );
-      }
-
-      logger.warn("VerifyJwtUnknownError", {
-        client_id: client.client_id,
-        error,
-      });
-      addAuthorizeErrorMetric("VerifyJwtUnknownError");
-      return new ErrorResponse(
-        getRedirectToClientRedirectUriResponse(
-          reply,
-          redirectUri,
-          authorizeErrors.verifyJwtUnknownError,
-          state,
-        ),
-      );
   }
+
+  logger.error("VerifyJwtUnknownError", { client_id: client.client_id, error });
+  addAuthorizeErrorMetric("VerifyJwtUnknownError");
+  return new ErrorResponse(
+    getRedirectToClientRedirectUriResponse(
+      reply,
+      redirectUri,
+      authorizeErrors.verifyJwtUnknownError,
+      state,
+    ),
+  );
 };
 
 const verify = async (
@@ -222,10 +126,9 @@ const verify = async (
   const appConfig = await getAppConfig();
 
   try {
-    // Check that kid is present in JWT header
     const header = decodeProtectedHeader(signedJwt);
     if (!header.kid) {
-      logger.warn("JWTMissingKid");
+      logger.error("JWTMissingKid");
       addAuthorizeErrorMetric("JWTMissingKid");
       return new ErrorResponse(
         getRedirectToClientRedirectUriResponse(
@@ -275,7 +178,7 @@ const checkClaims = async (
   });
 
   if (!claimsResult.success) {
-    logger.warn("InvalidRequestObject", {
+    logger.error("InvalidRequestObject", {
       client_id: client.client_id,
       issues: getSafeValibotIssues(claimsResult.issues),
     });
@@ -298,7 +201,7 @@ const checkClaims = async (
   });
 
   if (missingRequiredClaims.length) {
-    logger.warn("RequiredClaimsMissing", {
+    logger.error("RequiredClaimsMissing", {
       client_id: client.client_id,
       missing_required_claims: missingRequiredClaims,
     });

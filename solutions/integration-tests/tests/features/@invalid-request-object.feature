@@ -26,7 +26,7 @@ Feature: Invalid request object
     And I select the option beginning with "expired" in the "Scenario" radio button group
     And I begin a "testing-journey" journey    
     Then the page contains the text "Error: invalid_request"
-    And the page contains the text "Error description: E1007"    
+    And the page contains the text "Error description: E1005"    
 
   Scenario: IAT in the future  
     Given I go to the journey initiator
