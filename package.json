@@ -23,7 +23,7 @@
     "@fastify/formbody": "^9.0.2",
     "@fastify/helmet": "^13.2.0",
     "@fastify/session": "^11.2.1",
-    "@fastify/static": "^10.1.12",
+    "@fastify/static": "^11.0.0",
     "@govuk-one-login/event-catalogue-utils": "^0.4.1",
     "@govuk-one-login/frontend-analytics": "^4.2.4",
     "@govuk-one-login/frontend-device-intelligence": "^1.2.0",
