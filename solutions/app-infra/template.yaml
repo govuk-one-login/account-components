@@ -5670,9 +5670,9 @@ Resources:
               "type": "metric",
               "properties": {
                 "metrics": [
-                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"Lockout\" scope=\"account-delete\" type=\"TooManyOTPsRequested\"', 'Sum'))", "id": "TooManyOTPsRequested" } ],
-                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"Lockout\" scope=\"account-delete\" type=\"TooManyIncorrectOTPsEntered\"', 'Sum'))", "id": "TooManyIncorrectOTPsEntered" } ],    
-                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"Lockout\" scope=\"account-delete\" type=\"TooManyIncorrectPasswordsEntered\"', 'Sum'))", "id": "TooManyIncorrectPasswordsEntered" } ]                                     
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"Lockout\" scope=\"account-delete\" type=\"TooManyOTPsRequested\"', 'Sum'))", "id": "tooManyOTPsRequested" } ],
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"Lockout\" scope=\"account-delete\" type=\"TooManyIncorrectOTPsEntered\"', 'Sum'))", "id": "tooManyIncorrectOTPsEntered" } ],    
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"Lockout\" scope=\"account-delete\" type=\"TooManyIncorrectPasswordsEntered\"', 'Sum'))", "id": "tooManyIncorrectPasswordsEntered" } ]                                     
                 ],
                 "view": "bar",
                 "title": "Lockouts",
