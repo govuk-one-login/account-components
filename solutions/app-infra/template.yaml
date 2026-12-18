@@ -5648,10 +5648,19 @@ Resources:
               "properties": {
                 "metrics": [
                   [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_STARTED\" scope=\"account-delete\" action=\"landing\"', 'Sum'))", "id": "landing_started" } ],
-                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_COMPLETED\" scope=\"account-delete\" action=\"landing\"', 'Sum'))", "id": "landing_completed" } ]                
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_COMPLETED\" scope=\"account-delete\" action=\"landing\"', 'Sum'))", "id": "landing_completed" } ],
+
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_STARTED\" scope=\"account-delete\" action=\"email-otp\"', 'Sum'))", "id": "email_verification_started" } ],
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_COMPLETED\" scope=\"account-delete\" action=\"email-otp\"', 'Sum'))", "id": "email_verification_completed" } ], 
+
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_STARTED\" scope=\"account-delete\" action=\"verify-password\"', 'Sum'))", "id": "password_verification_started" } ],
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_COMPLETED\" scope=\"account-delete\" action=\"verify-password\"', 'Sum'))", "id": "password_verification_completed" } ], 
+
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_STARTED\" scope=\"account-delete\" action=\"confirm-delete\"', 'Sum'))", "id": "confirm_deletion_started" } ],
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_COMPLETED\" scope=\"account-delete\" action=\"confirm-delete\"', 'Sum'))", "id": "confirm_deletion_completed" } ]                                                               
                 ],
                 "view": "bar",
-                "title": "Journeys actions started and completed",
+                "title": "Journey actions started and completed",
                 "region": "${AWS::Region}"
               },
               "width": 20,
