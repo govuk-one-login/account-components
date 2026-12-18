@@ -8,6 +8,8 @@ import {
   NotificationType,
   sendNotification,
 } from "../../../../../commons/utils/notifications/index.js";
+import { metrics } from "../../../../../commons/utils/metrics/index.js";
+import { MetricUnit } from "@aws-lambda-powertools/metrics";
 
 export async function sharedSendOtpHandler(
   request: FastifyRequest,
@@ -29,6 +31,12 @@ export async function sharedSendOtpHandler(
 
   if (!response.success) {
     if (response.error === LockoutType.TooManyOTPsRequested) {
+      const SingleMetric = metrics.singleMetric();
+      SingleMetric.addDimensions({
+        type: LockoutType.TooManyOTPsRequested,
+      });
+      SingleMetric.addMetric("Lockout", MetricUnit.Count, 1);
+
       reply.journeyStates[Scope.accountDelete].send({
         type: "lockedOutSecurityCodeRequestedTooManyTimes",
       });
