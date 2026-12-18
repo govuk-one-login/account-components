@@ -49,8 +49,10 @@ class Metrics extends PowertoolsMetrics {
   override singleMetric(withExistingDimenions = true) {
     const metric = super.singleMetric();
     if (withExistingDimenions) {
-      metric.setDefaultDimensions(this.trackedDefaultDimensions);
-      metric.addDimensions(this.trackedDimensions);
+      metric.setDefaultDimensions({
+        ...this.trackedDefaultDimensions,
+        ...this.trackedDimensions,
+      });
     }
     return metric;
   }
