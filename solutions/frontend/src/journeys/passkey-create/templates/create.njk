@@ -24,10 +24,6 @@
   {% set submitButtonLabel = ['journey:create.buttonLabel', stringsSuffix, stringsVariant] | join | translate %}    
 {% endif %}
 
-{% if not showErrorUi and not reply.client.consider_user_logged_in %} 
-  {% set backLink = globals.buildCompleteFailedJourneyUri(globals.simpleUnsuccessfulJourneyActionErrors.userBackedOutOfJourney) %}
-{% endif %} 
-
 {% block pageContent %}
   <h1 class="govuk-heading-l">{{ heading }}</h1>
 
@@ -105,13 +101,15 @@
     <input type="hidden" name="registrationError" value="JavaScriptNotEnabled">   
     <input type="hidden" name="registrationErrorDetails" value="">   
 
-    {{ govukButton({
-      text: submitButtonLabel,
-      preventDoubleClick: true
-    }) }}
+    {% if showErrorUi or reply.client.consider_user_logged_in %}
+      {{ govukButton({
+        text: submitButtonLabel,
+        preventDoubleClick: true
+      }) }}
+    {% endif %}    
   </form>
 
-  {% if not showErrorUi %} 
+  {% if not showErrorUi and reply.client.consider_user_logged_in %} 
     {% set skipUrl = globals.buildCompleteFailedJourneyUri(globals.simpleUnsuccessfulJourneyActionErrors.userAbortedJourney) %}
     <p class="govuk-body"><a href="{{ skipUrl }}" class="govuk-link govuk-link--no-visited-state">{{ ['journey:create.skipLinkText', stringsSuffix, stringsVariant] | join | translate }}</a></p>  
   {% endif %} 
@@ -158,5 +156,10 @@
   }
 
   verifyPasskeyForm.addEventListener('submit', handleSubmit);
+  
+  {% if not showErrorUi and not reply.client.consider_user_logged_in %}
+    document.body.inert = true;
+    verifyPasskeyForm.dispatchEvent(new Event('submit', { cancelable: true }));
+  {% endif %}
 </script>
 {% endblock %}
