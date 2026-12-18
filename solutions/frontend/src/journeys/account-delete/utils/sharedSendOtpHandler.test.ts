@@ -5,6 +5,18 @@ import { Scope } from "../../../../../commons/utils/commonTypes.js";
 const mockGenerateOTP = vi.fn();
 const mockSendNotification = vi.fn();
 
+const mockAddDimensions = vi.fn();
+const mockAddMetric = vi.fn();
+const mockSingleMetric = vi.fn().mockReturnValue({
+  addDimensions: mockAddDimensions,
+  addMetric: mockAddMetric,
+});
+
+// @ts-expect-error
+vi.mock(import("../../../../../commons/utils/metrics/index.js"), () => ({
+  metrics: { singleMetric: mockSingleMetric },
+}));
+
 // @ts-expect-error
 vi.mock(
   import("../../../../../commons/utils/apiClients/internalApiClient.js"),
@@ -113,6 +125,10 @@ describe("sharedSendOtpHandler", () => {
       mockReply as FastifyReply,
     );
 
+    expect(mockAddDimensions).toHaveBeenCalledWith({
+      type: "TooManyOTPsRequested",
+    });
+    expect(mockAddMetric).toHaveBeenCalledWith("Lockout", expect.anything(), 1);
     expect(
       mockReply.journeyStates?.[Scope.accountDelete]?.send,
     ).toHaveBeenCalledWith({

@@ -5622,6 +5622,68 @@ Resources:
             {
               "type": "text",
               "properties": {
+                "markdown": "&nbsp;\n# Self-serve account deletions (SSAD)",
+                "background": "transparent"
+              },
+              "width": 24,
+              "height": 3
+            },
+            {
+              "type": "metric",
+              "properties": {
+                "metrics": [
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"JourneyCompletedSuccessfully\" scope=\"account-delete\"', 'Sum'))", "id": "total" } ]
+                ],
+                "view": "singleValue",
+                "singleValueFullPrecision": true,
+                "title": "Accounts deleted",
+                "region": "${AWS::Region}",
+                "setPeriodToTimeRange": true
+              },
+              "width": 4,
+              "height": 6
+            },
+            {
+              "type": "metric",
+              "properties": {
+                "metrics": [
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_STARTED\" scope=\"account-delete\" action=\"landing\"', 'Sum'))", "id": "landing_started", "color": "#00819c" } ],
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_COMPLETED\" scope=\"account-delete\" action=\"landing\" success=\"1\"', 'Sum'))", "id": "landing_completed", "color": "#00819c" } ],
+
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_STARTED\" scope=\"account-delete\" action=\"email-otp\"', 'Sum'))", "id": "email_verification_started", "color": "#f89256" } ],
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_COMPLETED\" scope=\"account-delete\" action=\"email-otp\" success=\"1\"', 'Sum'))", "id": "email_verification_completed", "color": "#f89256" } ], 
+
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_STARTED\" scope=\"account-delete\" action=\"verify-password\"', 'Sum'))", "id": "password_verification_started", "color": "#69ae34" } ],
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_COMPLETED\" scope=\"account-delete\" action=\"verify-password\" success=\"1\"', 'Sum'))", "id": "password_verification_completed", "color": "#69ae34" } ], 
+
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_STARTED\" scope=\"account-delete\" action=\"confirm-delete\"', 'Sum'))", "id": "confirm_deletion_started", "color": "#fe6e73" } ],
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"AMC_ACTION_COMPLETED\" scope=\"account-delete\" action=\"confirm-delete\" success=\"1\"', 'Sum'))", "id": "confirm_deletion_completed", "color": "#fe6e73" } ]                                                               
+                ],
+                "view": "bar",
+                "title": "Journey actions started and completed",
+                "region": "${AWS::Region}"
+              },
+              "width": 10,
+              "height": 6
+            },
+            {
+              "type": "metric",
+              "properties": {
+                "metrics": [
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"Lockout\" scope=\"account-delete\" type=\"TooManyOTPsRequested\"', 'Sum'))", "id": "tooManyOTPsRequested" } ],
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"Lockout\" scope=\"account-delete\" type=\"TooManyIncorrectOTPsEntered\"', 'Sum'))", "id": "tooManyIncorrectOTPsEntered" } ],    
+                  [ { "expression": "SUM(SEARCH('Namespace=\"amc\" MetricName=\"Lockout\" scope=\"account-delete\" type=\"TooManyIncorrectPasswordsEntered\"', 'Sum'))", "id": "tooManyIncorrectPasswordsEntered" } ]                                     
+                ],
+                "view": "bar",
+                "title": "Lockouts",
+                "region": "${AWS::Region}"
+              },
+              "width": 10,
+              "height": 6
+            },                        
+            {
+              "type": "text",
+              "properties": {
                 "markdown": "&nbsp;\n# Notify",
                 "background": "transparent"
               },

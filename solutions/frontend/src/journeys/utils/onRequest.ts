@@ -38,12 +38,9 @@ export const onRequest = async (
 
   const claims = request.session.claims;
 
-  const url = new URL(request.url, "http://localhost");
-
   metrics.addDimensions({
     client_id: claims.client_id,
     scope: claims.scope,
-    path: url.pathname,
   });
   metrics.addMetric("JourneyRequestWithContext", MetricUnit.Count, 1);
 

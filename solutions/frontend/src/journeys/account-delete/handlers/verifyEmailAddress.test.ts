@@ -6,6 +6,18 @@ const mockCheckOTP = vi.fn();
 const mockCompleteJourneyActionSuccessfully = vi.fn();
 const mockStartJourneyAction = vi.fn();
 
+const mockAddDimensions = vi.fn();
+const mockAddMetric = vi.fn();
+const mockSingleMetric = vi.fn().mockReturnValue({
+  addDimensions: mockAddDimensions,
+  addMetric: mockAddMetric,
+});
+
+// @ts-expect-error
+vi.mock(import("../../../../../commons/utils/metrics/index.js"), () => ({
+  metrics: { singleMetric: mockSingleMetric },
+}));
+
 vi.mock(import("../../utils/journeyActions.js"), async (importOriginal) => ({
   ...(await importOriginal()),
   completeJourneyActionSuccessfully: mockCompleteJourneyActionSuccessfully,
@@ -444,6 +456,14 @@ describe("verifyEmailAddress handlers", () => {
         mockReply as FastifyReply,
       );
 
+      expect(mockAddDimensions).toHaveBeenCalledWith({
+        type: "TooManyIncorrectOTPsEntered",
+      });
+      expect(mockAddMetric).toHaveBeenCalledWith(
+        "Lockout",
+        expect.anything(),
+        1,
+      );
       expect(
         mockReply.journeyStates?.[Scope.accountDelete]?.send,
       ).toHaveBeenCalledWith({

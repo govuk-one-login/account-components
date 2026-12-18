@@ -14,6 +14,8 @@ import {
   completeJourneyActionSuccessfully,
   startJourneyAction,
 } from "../../utils/journeyActions.js";
+import { metrics } from "../../../../../commons/utils/metrics/index.js";
+import { MetricUnit } from "@aws-lambda-powertools/metrics";
 
 const render = async (
   request: FastifyRequest,
@@ -95,6 +97,12 @@ export async function verifyEmailAddressPostHandler(
 
   if (!response.success) {
     if (response.error === LockoutType.TooManyIncorrectOTPsEntered) {
+      const SingleMetric = metrics.singleMetric();
+      SingleMetric.addDimensions({
+        type: LockoutType.TooManyIncorrectOTPsEntered,
+      });
+      SingleMetric.addMetric("Lockout", MetricUnit.Count, 1);
+
       reply.journeyStates[Scope.accountDelete].send({
         type: "lockedOutSecurityCodeEnteredTooManyTimes",
       });

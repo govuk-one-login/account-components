@@ -8,6 +8,18 @@ const mockCompleteJourneyActionSuccessfully = vi
   .fn()
   .mockResolvedValue(undefined);
 
+const mockAddDimensions = vi.fn();
+const mockAddMetric = vi.fn();
+const mockSingleMetric = vi.fn().mockReturnValue({
+  addDimensions: mockAddDimensions,
+  addMetric: mockAddMetric,
+});
+
+// @ts-expect-error
+vi.mock(import("../../../../../commons/utils/metrics/index.js"), () => ({
+  metrics: { singleMetric: mockSingleMetric },
+}));
+
 vi.mock(import("../../utils/journeyActions.js"), () => ({
   startJourneyAction: mockStartJourneyAction,
   completeJourneyActionSuccessfully: mockCompleteJourneyActionSuccessfully,
@@ -289,6 +301,14 @@ describe("enterPassword handlers", () => {
         mockReply as FastifyReply,
       );
 
+      expect(mockAddDimensions).toHaveBeenCalledWith({
+        type: "TooManyIncorrectPasswordsEntered",
+      });
+      expect(mockAddMetric).toHaveBeenCalledWith(
+        "Lockout",
+        expect.anything(),
+        1,
+      );
       expect(
         mockReply.journeyStates?.[Scope.accountDelete]?.send,
       ).toHaveBeenCalledWith({

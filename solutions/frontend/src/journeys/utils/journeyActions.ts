@@ -6,6 +6,8 @@ import {
 import { createEvent } from "@govuk-one-login/event-catalogue-utils";
 import assert from "node:assert";
 import type { DistributiveOmit } from "../../../../commons/utils/commonTypes.js";
+import { metrics } from "../../../../commons/utils/metrics/index.js";
+import { MetricUnit } from "@aws-lambda-powertools/metrics";
 
 export const journeyActionNames = {
   testingJourneyAction: "testing-journey-action",
@@ -174,6 +176,12 @@ export const startJourneyAction = async <
         request.awsLambda.event,
       );
 
+      const actionStartedMetric = metrics.singleMetric();
+      actionStartedMetric.addDimensions({
+        action: action.action,
+      });
+      actionStartedMetric.addMetric("AMC_ACTION_STARTED", MetricUnit.Count, 1);
+
       await sendAuditEvent(
         createEvent("AMC_ACTION_STARTED", {
           ...commonAuditEventProps,
@@ -255,6 +263,18 @@ const sendCompletedActionAuditEvent = async (
 
     const commonAuditEventProps = getCommonAuditEventProps(
       request.awsLambda.event,
+    );
+
+    const actionCompletedMetric = metrics.singleMetric();
+    actionCompletedMetric.addDimensions({
+      action: action.name,
+      success: action.success ? "1" : "0",
+      error: action.success ? "" : action.error,
+    });
+    actionCompletedMetric.addMetric(
+      "AMC_ACTION_COMPLETED",
+      MetricUnit.Count,
+      1,
     );
 
     await sendAuditEvent(

@@ -221,7 +221,6 @@ describe("onRequest", () => {
       expect(metrics.addDimensions).toHaveBeenCalledWith({
         client_id: "test-client-id",
         scope: "test-scope",
-        path: "/test-path",
       });
       expect(logger.appendKeys).toHaveBeenCalledWith({
         client_id: "test-client-id",
