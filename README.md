@@ -24,13 +24,13 @@ To install the latest versions of the private event catalogue dependencies:
 - Run `npm install @govuk-one-login/event-catalogue-schemas@latest @govuk-one-login/event-catalogue@latest`
 - Remove `@govuk-one-login:registry=https://npm.pkg.github.com` from `.npmrc`
 
-## Updating Node version
+## Upgrading Node version
 
-When updating the Node version you will need to update the following:
+When upgrading the Node version you will need to update the following:
 
 - `engines.node` field in all `package.json` and `package-lock.json` files
 - all `.nvmrc` files (the version should correspond to the lowest version which matches the `engines.node` field in the associated `package.json` file)
-- Node version used by Lambda functions
+- Node version used by Lambda functions (ensure the Dynatrace Lambda layer version in use supports the new Node version before upgrading)
 - Node version used in Docker images
 - ensure the base TSConfig installed as a development dependency in `package.json` corresponds with the Node version being used e.g. for Node 24 use the base TSConfig `@tsconfig/node24`
 - update `tsconfig.json` and `solutions/integration-tests/tsconfig.json` to use the new base TSConfig and if base config settings are being extended then ensure that the base config value is reincluded if necessary
