@@ -67,7 +67,7 @@ The steps for testing passkey creation during sign in are available in the [Auth
 
 #### SSAD during sign in
 
-The steps for testing SSAD during sign in are available in the [Authentication team's runbook for SSAD alarms](TODO).
+The steps for testing SSAD during sign in are available in the [Authentication team's runbook for SSAD alarms](https://govukverify.atlassian.net/wiki/spaces/LO/pages/7322206254/Runbook+Handling+Self+Serve+Account+Deletion+SSAD+alarms#Feature-testing).
 
 ## Severity and Escalation
 
