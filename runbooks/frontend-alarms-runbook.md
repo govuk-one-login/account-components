@@ -27,6 +27,7 @@ Journeys supported:
 
 - Passkey creation during sign in
 - Passkey creation in Home
+- Self-serve account deletion (SSAD) during sign in
 
 Because AMC serves multiple journeys to different clients, the specific cause of an alarm may vary. The investigation steps below are general guidance.
 
@@ -63,6 +64,10 @@ The steps for testing passkey creation during sign in are available in the [Auth
 - Click "Set up a passkey"
 - Follow the steps to add a passkey using an authenticator which does not already have passkeys on this account (e.g. if the account already has a "Chrome for Mac" passkey then use a different authenticator e.g. "iCloud Keychain")
 - After adding a passkey it should appear in the list of passkeys on the "Manage your sign in details" page
+
+#### SSAD during sign in
+
+The steps for testing SSAD during sign in are available in the [Authentication team's runbook for SSAD alarms](TODO).
 
 ## Severity and Escalation
 
