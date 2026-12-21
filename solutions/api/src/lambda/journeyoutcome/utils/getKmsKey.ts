@@ -23,9 +23,7 @@ export async function getKMSKey(keyAlias: string): Promise<CryptoKey> {
     key: Buffer.from(publicKeyResponse.PublicKey),
     format: "der",
     type: "spki",
-  })
-    .export({ format: "pem", type: "spki" })
-    .toString();
+  }).export({ format: "pem", type: "spki" });
 
   const key = await importSPKI(pem, jwtSigningAlgorithm);
   kmsKeyCache.set(keyAlias, key);

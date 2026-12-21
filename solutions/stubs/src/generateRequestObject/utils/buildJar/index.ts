@@ -28,12 +28,10 @@ export async function buildJar(signedJwt: string): Promise<string> {
     key: Buffer.from(publicKey.PublicKey),
     format: "der",
     type: "spki",
-  })
-    .export({
-      format: "pem",
-      type: "spki",
-    })
-    .toString();
+  }).export({
+    format: "pem",
+    type: "spki",
+  });
 
   keyId ??= (
     await kmsClient.describeKey({

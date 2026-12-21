@@ -323,7 +323,7 @@ Globals:
       - !If [
           IsLocal,
           !Ref AWS::NoValue,
-          "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_329_73_20260123-140641_with_collector_nodejs_arm:1",
+          "arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_349_136_20261202-191728_with_collector_nodejs_arm:2",
         ]
     CodeSigningConfigArn: !If
       - UseCodeSigning
@@ -352,7 +352,7 @@ Globals:
     MemorySize: 1769 # so that we get ~1 VCPU
     Architectures:
       - !Ref LambdaArchitecture
-    Runtime: nodejs24.x
+    Runtime: nodejs26.x
     Environment:
       Variables:
         POWERTOOLS_LOG_LEVEL:
@@ -813,7 +813,7 @@ Resources:
         Format: esm
         OutExtension:
           - .js=.mjs
-        Target: es2024
+        Target: es2025
         Sourcemap: true
         EntryPoints:
           - solutions/core/src/lambda/jwks-creator.ts
@@ -1215,7 +1215,6 @@ Resources:
             FunctionResponseTypes:
               - ReportBatchItemFailures
       Handler: notifications-service.handler
-      Runtime: nodejs22.x # as at 2026-02-03 the notifications-node-client library does not work with Node 24 or newer
       VpcConfig:
         SubnetIds:
           - Fn::ImportValue: !Sub ${VpcStackName}-ProtectedSubnetIdA
@@ -1274,7 +1273,7 @@ Resources:
         Format: esm
         OutExtension:
           - .js=.mjs
-        Target: es2022 # as at 2026-02-03 the notifications-node-client library does not work with Node 24 or newer
+        Target: es2025
         Sourcemap: true
         EntryPoints:
           - solutions/core/src/lambda/notifications-service.ts
@@ -1973,7 +1972,7 @@ Resources:
         Format: "esm"
         OutExtension:
           - .js=.mjs
-        Target: "es2024"
+        Target: es2025
         Sourcemap: true
         EntryPoints:
           - solutions/api/src/lambda/healthcheck.ts
@@ -2051,7 +2050,7 @@ Resources:
         Format: "esm"
         OutExtension:
           - .js=.mjs
-        Target: "es2024"
+        Target: es2025
         Sourcemap: true
         Banner:
           - js=import { createRequire } from 'module'; const require = createRequire(import.meta.url); # Required in order to use AWS Lambda Powertools
@@ -2116,7 +2115,7 @@ Resources:
         Format: "esm"
         OutExtension:
           - .js=.mjs
-        Target: "es2024"
+        Target: es2025
         Sourcemap: true
         EntryPoints:
           - solutions/api/src/lambda/journeyoutcome/index.ts
@@ -2210,7 +2209,7 @@ Resources:
         Format: "esm"
         OutExtension:
           - .js=.mjs
-        Target: "es2024"
+        Target: es2025
         Sourcemap: true
         EntryPoints:
           - solutions/api/src/lambda/generate-otp/index.ts
@@ -2325,7 +2324,7 @@ Resources:
         Format: "esm"
         OutExtension:
           - .js=.mjs
-        Target: "es2024"
+        Target: es2025
         Sourcemap: true
         EntryPoints:
           - solutions/api/src/lambda/check-otp/index.ts
@@ -2425,7 +2424,7 @@ Resources:
         Format: "esm"
         OutExtension:
           - .js=.mjs
-        Target: "es2024"
+        Target: es2025
         Sourcemap: true
         EntryPoints:
           - solutions/api/src/lambda/check-password/index.ts
@@ -2496,7 +2495,7 @@ Resources:
         Format: "esm"
         OutExtension:
           - .js=.mjs
-        Target: "es2024"
+        Target: es2025
         Sourcemap: true
         EntryPoints:
           - solutions/api/src/lambda/lockouts/index.ts
