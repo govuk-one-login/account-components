@@ -1,2 +1,3 @@
 ignore_checks:
   - W1028 # is not reachable
+  - E3724 # Validate Globals section and IgnoreGlobals entries] (Additional properties are not allowed ('CodeSigningConfigArn' was unexpected)) - CodeSigningConfigArn is a valid property, SAM CLI is wrong
