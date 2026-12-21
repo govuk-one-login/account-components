@@ -117,12 +117,10 @@ async function getJwkFromKms(
     key: Buffer.from(PublicKey),
     format: "der",
     type: "spki",
-  })
-    .export({
-      format: "pem",
-      type: "spki",
-    })
-    .toString();
+  }).export({
+    format: "pem",
+    type: "spki",
+  });
 
   logger.info("Created PEM", { pem });
 
