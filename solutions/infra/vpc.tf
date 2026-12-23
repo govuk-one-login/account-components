@@ -45,7 +45,7 @@ resource "aws_cloudformation_stack" "vpc" {
   template_url = "https://template-storage-templatebucket-1upzyw6v9cs42.s3.eu-west-2.amazonaws.com/vpc/template-v4.yaml"
 
   parameters = {
-    UseDisasterRecovery           = var.transit_gateway_use_disaster_recovery ? "Yes" : "No"
+    UseDisasterRecovery           = var.disaster_recovery_transit_gateway_hub_account_id != null && var.transit_gateway_use_disaster_recovery ? "Yes" : "No"
     CloudWatchApiEnabled          = "Yes"
     CloudFormationEndpointEnabled = contains(["dev", "build"], var.environment) ? "Yes" : "No" # Required for integration tests to run when inside the VPC
     CloudWatchLogsApiEnabled      = contains(["dev", "build"], var.environment) ? "Yes" : "No" # Required for integration tests to run when inside the VPC
