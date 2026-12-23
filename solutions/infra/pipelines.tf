@@ -7,7 +7,8 @@ resource "aws_cloudformation_stack" "amc_pipeline_stack" {
   parameters = {
     SAMStackName                            = var.sam_stack_name
     Environment                             = var.environment
-    VpcStackName                            = "dev-platform-vpc"
+    VpcStackName                            = "vpc"
+    SpokeVpcStackName                       = "dev-platform-vpc"
     SigningProfileArn                       = var.signing_profile_arn
     SigningProfileVersionArn                = var.signing_profile_version_arn
     AdditionalCodeSigningVersionArns        = var.additional_code_signing_version_arns
@@ -36,7 +37,7 @@ resource "aws_cloudformation_stack" "amc_pipeline_stack" {
   }
 
   capabilities = var.capabilities
-  depends_on   = [aws_cloudformation_stack.vpc, aws_cloudformation_stack.build_notifications_stack]
+  depends_on   = [aws_cloudformation_stack.spoke_vpc_stack, aws_cloudformation_stack.vpc, aws_cloudformation_stack.build_notifications_stack]
 }
 
 resource "aws_cloudformation_stack" "amc_config_pipeline_stack" {
