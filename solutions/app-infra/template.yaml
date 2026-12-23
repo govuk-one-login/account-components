@@ -313,7 +313,7 @@ Conditions:
 Globals:
   Function:
     DeploymentPreference:
-      Enabled: !If [CanariesEnabled, true, false]
+      Enabled: false
       Type: !Ref LambdaDeploymentPreference
       Role: !GetAtt CodeDeployServiceRole.Arn
     Tracing: Active
@@ -1685,8 +1685,6 @@ Resources:
       TracingEnabled: true
       EndpointConfiguration:
         Type: PRIVATE
-        VpcEndpointIds:
-          - Fn::ImportValue: !Sub "${VpcStackName}-ExecuteApiGatewayEndpointId"
       AccessLogSetting:
         Format: >-
           {
