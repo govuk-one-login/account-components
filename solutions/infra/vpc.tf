@@ -39,3 +39,32 @@ resource "aws_cloudformation_stack" "spoke_vpc_stack" {
 
   capabilities = var.capabilities
 }
+
+resource "aws_cloudformation_stack" "vpc" {
+  name         = "dev-platform-vpc"
+  template_url = "https://template-storage-templatebucket-1upzyw6v9cs42.s3.eu-west-2.amazonaws.com/vpc/template-v4.yaml"
+
+  parameters = {
+    UseDisasterRecovery           = var.disaster_recovery_transit_gateway_hub_account_id != null && var.transit_gateway_use_disaster_recovery ? "Yes" : "No"
+    CloudWatchApiEnabled          = "Yes"
+    CloudFormationEndpointEnabled = contains(["dev", "build"], var.environment) ? "Yes" : "No" # Required for integration tests to run when inside the VPC
+    CloudWatchLogsApiEnabled      = contains(["dev", "build"], var.environment) ? "Yes" : "No" # Required for integration tests to run when inside the VPC
+    SecretsManagerApiEnabled      = "Yes"                                                      # pragma: allowlist secret
+    DynatraceApiEnabled           = "Yes"
+    KMSApiEnabled                 = "Yes"
+    SSMApiEnabled                 = "Yes"
+    DynamoDBApiEnabled            = "Yes"
+    AppConfigDataApiEnabled       = "Yes"
+    S3ApiEnabled                  = "Yes"
+    SQSApiEnabled                 = "Yes"
+    ExecuteApiGatewayEnabled      = "Yes"
+    AllowedDomains                = "*.notifications.service.gov.uk"
+    DeployEgressTestLambda        = "Yes"
+    EgressTestLambdaCustomURLs    = "https://www.notifications.service.gov.uk/"
+    VpcType                       = "Spoke"
+    Environment                   = var.environment
+
+  }
+
+  capabilities = var.capabilities
+}
