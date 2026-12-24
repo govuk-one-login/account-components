@@ -34,16 +34,16 @@ Parameters:
       - "x86_64"
       - "arm64"
     Default: "arm64"
-  # LambdaDeploymentPreference:
-  #   Description: Specifies the configuration to enable gradual Lambda deployments. It can be used to set deployment type and also allows skipping canary deployment by setting to 'AllAtOnce'
-  #   Type: String
-  #   Default: "Canary10Percent10Minutes"
-  #   AllowedValues:
-  #     - AllAtOnce
-  #     - Canary10Percent5Minutes
-  #     - Canary10Percent10Minutes
-  #     - Canary10Percent15Minutes
-  #     - Canary10Percent30Minutes
+  LambdaDeploymentPreference:
+    Description: Specifies the configuration to enable gradual Lambda deployments. It can be used to set deployment type and also allows skipping canary deployment by setting to 'AllAtOnce'
+    Type: String
+    Default: "Canary10Percent10Minutes"
+    AllowedValues:
+      - AllAtOnce
+      - Canary10Percent5Minutes
+      - Canary10Percent10Minutes
+      - Canary10Percent15Minutes
+      - Canary10Percent30Minutes
   TestRoleArn:
     Type: String
     Default: ""
@@ -63,7 +63,7 @@ Mappings:
       issuerUrl: https://manage.dev.account.gov.uk
       apiAllowedVpceIds: []
       LambdaLogLevel: DEBUG
-      UseCanary: true
+      UseCanary: false
       frontendUrl: https://manage.dev.account.gov.uk
       cacheHeaderMaxAge: 5
       amcRootDomain: manage.dev.account.gov.uk
@@ -319,7 +319,7 @@ Globals:
   Function:
     DeploymentPreference:
       Enabled: !If [CanariesEnabled, true, false]
-      Type: Canary10Percent15Minutes
+      Type: !Ref LambdaDeploymentPreference
       Role: !GetAtt CodeDeployServiceRole.Arn
     Tracing: Active
     AutoPublishAlias: live
